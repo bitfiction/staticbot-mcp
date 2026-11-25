@@ -4,15 +4,14 @@ Give Codex, Claude, Cursor, and other MCP-compatible agents safe access to [Stat
 
 ## Two ways to connect
 
-**Connect the hosted server** — no install, no API key. Point an MCP client that supports remote
-servers with OAuth at:
+**Connect the hosted server.** ChatGPT and Claude chat use Staticbot's
+[registered OAuth clients](#hosted-oauth) at this endpoint.
 
 ```text
 https://mcp.staticbot.dev/mcp
 ```
 
-You sign in to Staticbot, choose what to grant, and the client stores the connection. If you do not
-have a Staticbot account yet, one is created when you first connect.
+Sign in to Staticbot and review the requested access. Choose Register if you need an account.
 
 **Run it locally** — for clients that launch MCP servers as a local process. Needs Node.js 20 or
 newer and a Staticbot API key from
@@ -41,7 +40,7 @@ codex plugin marketplace add bitfiction/staticbot-mcp
 codex plugin add staticbot@staticbot
 ```
 
-Restart the ChatGPT desktop app or Codex after adding the marketplace if Staticbot does not appear immediately. This preview plugin uses the local MCP transport, so set `STATICBOT_API_KEY` in the environment that launches the app. The hosted OAuth connection at `https://mcp.staticbot.dev/mcp` remains the lowest-friction option when you only need MCP tools rather than the bundled skills.
+Restart the ChatGPT desktop app or Codex after adding the marketplace if Staticbot does not appear immediately. This preview plugin uses the local MCP transport, so set `STATICBOT_API_KEY` in the environment that launches the app.
 
 ## Install as a Claude Code plugin
 
@@ -60,9 +59,14 @@ The installed skills are namespaced by the plugin. For example, use `/staticbot:
 
 ### Hosted (OAuth)
 
-For clients that support remote MCP servers, add `https://mcp.staticbot.dev/mcp` and authorize when
-prompted. The client discovers where to sign in from the server itself; there is nothing to copy or
-paste, and no credential is stored on your machine.
+Add `https://mcp.staticbot.dev/mcp` to your chat app using its registered OAuth client.
+
+- ChatGPT uses `staticbot-openai`. [ChatGPT setup](https://www.staticbot.dev/platform/connect/chatgpt)
+- Claude chat uses `staticbot-claude`. [Claude setup](https://www.staticbot.dev/platform/connect/claude)
+
+Hosted OAuth requires a client ID and callback URL registered with Staticbot. Use the local API-key
+setup below for other clients that can run a local MCP process. If a guide opens the homepage or is
+unavailable, see the [MCP setup overview](https://www.staticbot.dev/platform/mcp-server#assistant-setup).
 
 ### Local (API key)
 

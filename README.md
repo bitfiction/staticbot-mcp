@@ -5,13 +5,15 @@ Give Codex, Claude, Cursor, and other MCP-compatible agents safe access to [Stat
 ## Two ways to connect
 
 **Connect the hosted server.** ChatGPT and Claude chat use Staticbot's
-[registered OAuth clients](#hosted-oauth) at this endpoint.
+[registered OAuth clients](#hosted-oauth) at this endpoint; Lovable's Connectors screen registers
+itself.
 
 ```text
 https://mcp.staticbot.dev/mcp
 ```
 
-Sign in to Staticbot and review the requested access. Choose Register if you need an account.
+Sign in to Staticbot and review the requested access. If you need an account, choose Register or
+sign in with Google.
 
 **Run it locally** — for clients that launch MCP servers as a local process. Needs Node.js 20 or
 newer and a Staticbot API key from
@@ -59,14 +61,16 @@ The installed skills are namespaced by the plugin. For example, use `/staticbot:
 
 ### Hosted (OAuth)
 
-Add `https://mcp.staticbot.dev/mcp` to your chat app using its registered OAuth client.
+Add `https://mcp.staticbot.dev/mcp` to your chat app:
 
 - ChatGPT uses `staticbot-openai`. [ChatGPT setup](https://www.staticbot.dev/platform/connect/chatgpt)
-- Claude chat uses `staticbot-claude`. [Claude setup](https://www.staticbot.dev/platform/connect/claude)
+- Claude chat uses `staticbot-claude`. Leave Claude's automatic registration unselected. [Claude setup](https://www.staticbot.dev/platform/connect/claude)
+- Lovable needs no client ID: add an MCP server on its Connectors screen and keep OAuth. [Lovable setup](https://www.staticbot.dev/platform/mcp-server#lovable)
 
-Hosted OAuth requires a client ID and callback URL registered with Staticbot. Use the local API-key
-setup below for other clients that can run a local MCP process. If a guide opens the homepage or is
-unavailable, see the [MCP setup overview](https://www.staticbot.dev/platform/mcp-server#assistant-setup).
+Each client's callback URL must be registered with Staticbot. Automatic client registration is
+accepted only for Lovable's callback, so any other client that tries to register itself is
+refused. Use the local API-key setup below for clients that can run a local MCP process, including
+Codex and Claude Code. All guides: [MCP setup overview](https://www.staticbot.dev/platform/mcp-server#assistant-setup).
 
 ### Local (API key)
 

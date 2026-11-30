@@ -1603,6 +1603,18 @@
         "open_world_justification": "The worker loads the managed preview and permitted backend read endpoints.",
         "destructive_justification": "Does not deploy, submit forms, create identities or deliberately invoke workflows."
       }
+    },
+    "set_connected_project_sync_approvals": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": true,
+        "destructiveHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Changes project approval levels and can approve the exact waiting sync run.",
+        "open_world_justification": "Resuming sync can change the customer Supabase backend and hosted application.",
+        "destructive_justification": "Can approve destructive SQL that removes data; resuming requires explicit approval of expectedRunId."
+      }
     }
   },
   "test_cases": [

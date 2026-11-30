@@ -257,6 +257,29 @@ registerApiTool(server,
   }
 );
 
+registerApiTool(server,
+  "set_connected_project_sync_approvals",
+  "Change how much of a sync run a person reviews before it is applied. Frontend levels: AUTO_APPROVE (changes apply automatically, the default) or REVIEW_EVERY_CHANGE. Backend levels: AUTO_APPROVE_NON_DESTRUCTIVE (default: safe changes apply, destructive SQL pauses), REVIEW_EVERY_CHANGE, or AUTO_APPROVE_ALL (valid destructive SQL applies without a pause; invalid SQL, merge conflicts and database-access protections still apply). Either side asking for review holds the whole run. " +
+  "Changing the levels alone never releases a sync that is already waiting: set resumeWaitingRun=true only after the user explicitly confirms they want to approve that waiting run now. IMPORTANT: Confirm the change with the user before calling this tool.",
+  {
+    id: z.string().uuid().describe("Connected project ID"),
+    frontendApprovalLevel: z.enum(["AUTO_APPROVE", "REVIEW_EVERY_CHANGE"]).optional()
+      .describe("Frontend approval level (omit to keep the current one)"),
+    backendApprovalLevel: z.enum(["AUTO_APPROVE_NON_DESTRUCTIVE", "REVIEW_EVERY_CHANGE", "AUTO_APPROVE_ALL"]).optional()
+      .describe("Backend approval level (omit to keep the current one)"),
+    resumeWaitingRun: z.boolean().optional()
+      .describe("Approve and resume the run waiting for review now. Requires the user's explicit confirmation."),
+  },
+  { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  async ({ id, frontendApprovalLevel, backendApprovalLevel, resumeWaitingRun }) => {
+    const data = await apiFetch(`/api/v1/connected-projects/${id}/sync-approvals`, {
+      method: "PUT",
+      body: JSON.stringify({ frontendApprovalLevel, backendApprovalLevel, resumeWaitingRun }),
+    });
+    return apiToolResult(data, toText);
+  }
+);
+
 // ─── Platform updates and pending actions ───────────────────────────────────
 // Post-migration fixes, same rules as the project's Sync tab: GATED updates wait for the user's approval,
 // and customer branches get pull requests, never direct pushes.

@@ -1305,6 +1305,23 @@
         }
       }
     },
+    "/api/v1/connected-projects/{id}/sync-approvals" : {
+      "parameters" : [ {
+        "name" : "id",
+        "in" : "path",
+        "required" : true,
+        "schema" : {
+          "type" : "string"
+        }
+      } ],
+      "put" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
+      }
+    },
     "/api/v1/cloudflare/hosting-preflight" : {
       "post" : {
         "responses" : {

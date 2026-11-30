@@ -41,7 +41,7 @@ registerApiTool(server,
 
 registerApiTool(server,
   "list_connected_project_previews",
-  "List every tracked branch preview for a connected project, including the preview deployment ID, raw deployment status, preview URL, and dashboard status URL. Always use deploymentStatus to distinguish builds in progress from FAILED, ABORTED, or COMPLETED previews; hasPreview only means preview resources exist.",
+  "List every tracked branch preview for a connected project, including the preview deployment ID, raw deployment status, preview URL, and dashboard status URL. Always use deploymentStatus to distinguish builds in progress from FAILED, ABORTED, or COMPLETED previews; hasPreview only means preview resources exist. For build-specific runtime evidence, read get_connected_project_preview_verification; COMPLETED is not proof of sign-in or workflows.",
   {
     id: z.string().uuid().describe("Connected project ID"),
   },

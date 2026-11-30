@@ -6,8 +6,10 @@ import {
   getDefaultEnvironment,
 } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const expectedToolCount = 131;
+const expectedToolCount = 133;
 const expectedTools = [
+  "get_connected_project_preview_verification",
+  "recheck_connected_project_preview",
   "get_sync_merge_conflict",
   "resolve_sync_merge_with_ai",
   "recheck_sync_merge_conflict",

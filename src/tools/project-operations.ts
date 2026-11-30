@@ -4,6 +4,33 @@ import type { ToolContext } from "../context.js";
 import { apiToolResult, registerApiTool } from "../server/api-tool.js";
 
 export function registerProjectOperationTools(server: McpServer, { apiFetch, toText }: ToolContext): void {
+
+  registerApiTool(server,
+    "get_connected_project_preview_verification",
+    "Read production-preview checks for the exact deployed build and saved settings. This local read does not probe or enqueue. " +
+      "Inspect current/state/scope and each check: build completion and anonymous page rendering do not prove sign-in, " +
+      "social login, server functions, workflow execution, data permissions or the deployed shim revision. " +
+      "STALE or REBUILD_REQUIRED means earlier results do not verify the current preview. " +
+      "Current failures also appear in list_pending_actions. Use recheck_connected_project_preview for a fresh passive check.",
+    { id: z.string().uuid() },
+    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/preview-verification`), toText),
+  );
+  registerApiTool(server,
+    "recheck_connected_project_preview",
+    "Queue anonymous read-only browser checks for the production preview. First read get_connected_project_preview_verification " +
+      "and copy its deploymentId, buildKey and settingsKey exactly. Changed targets return 409; refresh instead of substituting targets. " +
+      "Does not deploy, submit forms, sign users in or deliberately invoke workflows. A queued response is not a passed check; " +
+      "poll get_connected_project_preview_verification. Requires project development permission.",
+    { id: z.string().uuid(), expectedDeploymentId: z.string().uuid(),
+      expectedBuildKey: z.string().regex(/^[a-f0-9]{64}$/), expectedSettingsKey: z.string().regex(/^[a-f0-9]{64}$/) },
+    { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    async ({ id, expectedDeploymentId, expectedBuildKey, expectedSettingsKey }) => apiToolResult(
+      await apiFetch(`/api/v1/connected-projects/${id}/preview-verification`, {
+        method: "POST", body: JSON.stringify({ expectedDeploymentId, expectedBuildKey, expectedSettingsKey }),
+      }), toText),
+  );
+
   registerApiTool(server,
     "get_connected_project_operations",
     "Inspect a connected project's current builder/live branch targets, effective permissions, " +

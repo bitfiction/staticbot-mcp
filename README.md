@@ -156,6 +156,23 @@ sync runs first while production keeps serving the builder branch.
 The backend route must be deployed before enabling these tools in the hosted MCP server. See the
 [capability audit](CAPABILITY-PARITY.md) for the remaining dashboard/API differences.
 
+### Production-preview checks
+
+`get_connected_project_preview_verification` reads a saved report for the exact build and settings.
+Inspect `current`, `state`, `scope` and each category. `COMPLETED` build status is separate from
+runtime evidence; `PARTIAL` means checks still need verification. `STALE` and `REBUILD_REQUIRED`
+never prove the current preview works. Reads do not probe or queue work.
+
+`recheck_connected_project_preview` queues a passive browser check using the exact deployment,
+build and settings keys from that report. It does not deploy, submit forms, sign users in or
+intentionally invoke workflows. Changed targets return 409. Poll the read tool after queueing.
+Signed-in behavior, social callbacks, server functions, scheduled execution, data permissions and
+the deployed shim revision remain unverified until a suitable probe supplies evidence.
+
+Current failures appear in `list_pending_actions`; the dashboard links them to Preview checks under
+the production-preview row. Coverage gaps remain visible without generating repeated alerts.
+Release the worker, then the app/API, then the hosted/package MCP changes before using these tools.
+
 ### Platform updates and pending actions
 
 `list_pending_actions` and `list_platform_updates` expose the same post-migration fixes as the project's

@@ -1579,6 +1579,30 @@
         "destructive_justification": "Can resume sync work after an external fix; explicit approval is required. This action is free.",
         "open_world_justification": "The worker interacts with the connected repository and deployment workflow."
       }
+    },
+    "get_connected_project_preview_verification": {
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads saved build-specific preview evidence only; never probes or enqueues work.",
+        "open_world_justification": "Reads workspace-scoped data from Staticbot.",
+        "destructive_justification": "Does not change any resource."
+      }
+    },
+    "recheck_connected_project_preview": {
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Queues a passive browser check with exact build/settings preconditions.",
+        "open_world_justification": "The worker loads the managed preview and permitted backend read endpoints.",
+        "destructive_justification": "Does not deploy, submit forms, create identities or deliberately invoke workflows."
+      }
     }
   },
   "test_cases": [

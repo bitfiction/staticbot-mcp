@@ -29,6 +29,12 @@ const api = createHttpServer(async (request, response) => {
     { verdict: "UNKNOWN", checkedAt: "2026-10-15T00:00:00Z", message: "Provider did not answer" });
   if (request.url === `${migrationPath}/live-site`) return json(request.method === "PUT" ? 202 : 200,
     { scan: { id: runId, status: "QUEUED" }, pollAfterMs: 1500 });
+  if (request.url === `${projectPath}/preview-verification`) {
+    if (request.method === "POST" && body.expectedBuildKey !== "a".repeat(64)) return json(409, { message: "Preview changed" });
+    return json(request.method === "POST" ? 202 : 200, { protocolVersion: 1, scope: "ANONYMOUS_READ_ONLY",
+      state: request.method === "POST" ? "QUEUED" : "PARTIAL", current: true,
+      checks: [{ id: "sign_in", status: "NOT_VERIFIED", detail: "No sign-in attempted" }] });
+  }
   if (request.url === `${projectPath}/operations`) return json(200,
     { id, builderBranch: "main", liveBranch: "staticbot/live", webhook: { repositoryConfigId: configId, affectedTemplates: 2 } });
   if (request.url === `${projectPath}/audit`) return json(200, [{ eventType: "USER_ACTION", actor: "owner@example.com",
@@ -73,6 +79,7 @@ try {
       const beforeInvalid = requests.length;
       for (const [tool, args] of [
         ["build_connected_project_preview", { id }],
+        ["recheck_connected_project_preview", { id }],
         ["switch_connected_project_live_branch", { ...liveSwitch, confirmed: false }],
         ["switch_connected_project_live_branch", branch],
         ["switch_connected_project_live_branch", { ...liveSwitch, repositoryTakeoverAcknowledged: false }],
@@ -83,6 +90,8 @@ try {
       ]) assert.equal((await client.callTool({ name: tool, arguments: args })).isError, true);
       assert.equal(requests.length, beforeInvalid, "invalid or unconfirmed operations must not reach V1");
       const cases = [
+        ["get_connected_project_preview_verification", { id }, "GET", `${projectPath}/preview-verification`],
+        ["recheck_connected_project_preview", { id, expectedDeploymentId: id, expectedBuildKey: "a".repeat(64), expectedSettingsKey: "b".repeat(64) }, "POST", `${projectPath}/preview-verification`],
         ["get_migration_live_site", { id }, "GET", `${migrationPath}/live-site`],
         ["set_migration_live_site", { id, url: "https://customer.example/" }, "PUT", `${migrationPath}/live-site`],
         ["get_migration_live_commit_check", { id }, "GET", `${migrationPath}/live-commit-check`],
@@ -114,6 +123,7 @@ try {
       for (const [tool, args] of [
         ["switch_connected_project_live_branch", { ...liveSwitch, expectedLiveBranch: "stale" }],
         ["reset_connected_project_webhook", { ...hook, expectedRepositoryConfigId: missingId }],
+        ["recheck_connected_project_preview", { id, expectedDeploymentId: id, expectedBuildKey: "c".repeat(64), expectedSettingsKey: "b".repeat(64) }],
       ]) {
         const before = requests.length;
         const result = await client.callTool({ name: tool, arguments: args });

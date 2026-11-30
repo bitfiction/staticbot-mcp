@@ -100,6 +100,7 @@ export function probeCases(tool, overrides = {}) {
 }
 
 export const TOOL_PROBES = {
+  recheck_connected_project_preview: [{ id: FIXTURE_ID, expectedDeploymentId: FIXTURE_ID, expectedBuildKey: "a".repeat(64), expectedSettingsKey: "b".repeat(64) }],
   launch_connected_project: [
     { type: 'AUTO_GENERATED' },
     { type: 'CUSTOM_DOMAIN', domainName: 'launch.example.invalid' },

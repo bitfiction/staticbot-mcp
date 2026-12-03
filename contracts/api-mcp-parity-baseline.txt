@@ -19,6 +19,7 @@ POST /api/v1/public/site-scans/{}/report
 # Anonymous marketing calculator. Agent-facing pricing tools remain deferred; see CAPABILITY-PARITY.md.
 GET /api/v1/public/pricing
 GET /api/v1/public/pricing/calculator-assessments
+GET /api/v1/public/pricing/plans
 GET /api/v1/public/pricing/calculator-defaults
 POST /api/v1/public/pricing/assess
 POST /api/v1/public/pricing/estimate

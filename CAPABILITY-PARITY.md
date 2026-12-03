@@ -12,6 +12,7 @@ those exact gaps as deferrals; it does not claim tool support or deploy anything
 | `GET /api/v1/public/pricing` | Anonymous marketing calculator catalog. A published plan/pricing tool remains part of the app's `2026-10-16-plan-facts-single-source.md` follow-up. |
 | `GET /api/v1/public/pricing/calculator-defaults` | Browser calculator defaults and build-time examples; no MCP calculator tool yet. |
 | `GET /api/v1/public/pricing/calculator-assessments` | Browser hosting-assessment presets; no MCP assessment tool yet. |
+| `GET /api/v1/public/pricing/plans` | Staticbot's published plans for the marketing build and billing tab; an MCP `get_pricing` tool will wrap it (plan-facts follow-up, step 4). |
 | `POST /api/v1/public/pricing/estimate` | Read-only calculator estimate. MCP needs a tested input/result contract before exposing it as an agent tool. |
 | `POST /api/v1/public/pricing/assess` | Read-only hosting assessment. MCP needs a tested input/result contract before exposing it as an agent tool. |
 | `GET /api/v1/migrations/{}/table-access` | Dashboard table-access inspection; an MCP inspection tool remains to be added with the remediation workflow. |

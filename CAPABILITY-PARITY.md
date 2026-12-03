@@ -1,5 +1,33 @@
 # V1 / MCP capability check — 2026-11-13
 
+## Route inventory refresh — 2026-12-03
+
+The app's generated route inventory and MCP's copied snapshot are synchronized with the current
+controllers. The snapshots had missed public calculator routes and table-access remediation/protection.
+These routes exist in V1 but have no runtime MCP tool in this checkout. This parity repair records
+those exact gaps as deferrals; it does not claim tool support or deploy anything.
+
+| Deferred V1 route | Context and remaining work |
+| --- | --- |
+| `GET /api/v1/public/pricing` | Anonymous marketing calculator catalog. A published plan/pricing tool remains part of the app's `2026-10-16-plan-facts-single-source.md` follow-up. |
+| `GET /api/v1/public/pricing/calculator-defaults` | Browser calculator defaults and build-time examples; no MCP calculator tool yet. |
+| `GET /api/v1/public/pricing/calculator-assessments` | Browser hosting-assessment presets; no MCP assessment tool yet. |
+| `POST /api/v1/public/pricing/estimate` | Read-only calculator estimate. MCP needs a tested input/result contract before exposing it as an agent tool. |
+| `POST /api/v1/public/pricing/assess` | Read-only hosting assessment. MCP needs a tested input/result contract before exposing it as an agent tool. |
+| `GET /api/v1/migrations/{}/table-access` | Dashboard table-access inspection; an MCP inspection tool remains to be added with the remediation workflow. |
+| `GET /api/v1/migrations/{}/table-access/operations/{}` | Remediation operation polling; the future MCP workflow must follow operations through their result. |
+| `POST /api/v1/migrations/{}/table-access` | Opt-in security hardening can change application access. Defer the MCP mutation until reviewed-state binding, explicit confirmation and result handling are tested. Use the dashboard meanwhile. |
+| `POST /api/v1/migrations/{}/table-access/operations/{}/restore` | Restores an operation's prior table access. Defer the MCP mutation until exact-operation approval and policy-drift guards are tested. Use the dashboard meanwhile. |
+| `GET /api/v1/connected-projects/{}/table-access-protection` | Dashboard sync-protection settings inspection; future MCP support should pair this inspection with its guarded update. |
+| `PUT /api/v1/connected-projects/{}/table-access-protection` | Enrolls/disables backend sync protection. Defer the MCP mutation until exact-project/state approval is tested. Use the dashboard meanwhile. |
+| `POST /api/v1/connected-projects/{}/sync-runs/{}/recheck-security` | Re-evaluates a blocked sync run's security. A future MCP tool must bind the inspected run and handle the resulting review state. Use the dashboard meanwhile. |
+
+The eight earlier differences below remain. The baseline uses exact methods/paths, so a newly added
+route still fails and adding tool coverage to any deferred route forces its stale baseline entry to
+be removed. No validator or regression-test assertions were weakened. App CI checks its generated
+contract against MCP `main`; push the MCP snapshot/baseline update before the app contract update.
+
+
 The latest audit checks current controllers, runtime MCP tool coverage, focused backend tests,
 production OpenAPI, deployed images and public MCP/OAuth endpoints. It does not establish
 authenticated reviewer workflows or submission readiness. Earlier dated sections retain the
@@ -369,7 +397,7 @@ The focused backend batch and full MCP suite pass. Real provider/reviewer-fixtur
 deployment remain release validation. Deploy the backend before the hosted MCP server and refresh
 the portal scan after release.
 
-### Eight current route differences
+### Eight earlier route differences (before 2026-12-03)
 
 | V1 route | Context |
 | --- | --- |

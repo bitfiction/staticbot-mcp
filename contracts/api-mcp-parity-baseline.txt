@@ -15,3 +15,20 @@ GET /api/v1/public/site-scans/{}
 GET /api/v1/public/site-scans/{}/screenshot
 POST /api/v1/public/site-scans
 POST /api/v1/public/site-scans/{}/report
+
+# Anonymous marketing calculator. Agent-facing pricing tools remain deferred; see CAPABILITY-PARITY.md.
+GET /api/v1/public/pricing
+GET /api/v1/public/pricing/calculator-assessments
+GET /api/v1/public/pricing/calculator-defaults
+POST /api/v1/public/pricing/assess
+POST /api/v1/public/pricing/estimate
+
+# Table-access remediation/protection: dashboard workflows until MCP has reviewed-state,
+# confirmation and result-polling contracts. See CAPABILITY-PARITY.md (2026-12-03 parity repair).
+GET /api/v1/migrations/{}/table-access
+GET /api/v1/migrations/{}/table-access/operations/{}
+POST /api/v1/migrations/{}/table-access
+POST /api/v1/migrations/{}/table-access/operations/{}/restore
+GET /api/v1/connected-projects/{}/table-access-protection
+PUT /api/v1/connected-projects/{}/table-access-protection
+POST /api/v1/connected-projects/{}/sync-runs/{}/recheck-security

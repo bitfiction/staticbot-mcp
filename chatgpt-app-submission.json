@@ -1639,6 +1639,42 @@
         "open_world_justification": "Reads stored status and sanitized findings from the authenticated Staticbot API.",
         "destructive_justification": "Does not change reports, apply fixes or modify the connected application."
       }
+    },
+    "get_bug_fix_preview": {
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads repair eligibility, price, linked preview and customer verification without changing the app.",
+        "open_world_justification": "Reads or records report state within the connected Staticbot workspace.",
+        "destructive_justification": "Does not publish, delete or overwrite customer app data; promotion remains a separate customer action."
+      }
+    },
+    "prepare_bug_fix_preview": {
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Creates a paid reviewed repair request only after explicit price and shared-backend consent.",
+        "open_world_justification": "The repair pipeline proposes edits and can build a frontend preview.",
+        "destructive_justification": "Does not publish, delete or overwrite customer app data; promotion remains a separate customer action."
+      }
+    },
+    "record_bug_fix_check": {
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Records an explicit customer live-app check for the exact published revision.",
+        "open_world_justification": "Reads or records report state within the connected Staticbot workspace.",
+        "destructive_justification": "Does not publish, delete or overwrite customer app data; promotion remains a separate customer action."
+      }
     }
   },
   "test_cases": [

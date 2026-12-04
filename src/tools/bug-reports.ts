@@ -63,9 +63,40 @@ export function registerBugReportTools(server: McpServer, { apiFetch, toText }: 
     "opinions are withheld. Respects organization ownership and delegated read permissions. " +
     "Use the returned pollAfterMs while NEW, COLLECTING or DIAGNOSING; NEEDS_CREDITS needs a credit purchase, " +
     "OPERATOR_REVIEW waits for Staticbot, and NO_SIGNATURE means the free investigation found no known issue. " +
-    "This call does not spend credits, apply a fix or restart an investigation.",
+    "This call does not spend credits, apply a fix or restart an investigation. For repair preview options and pricing, read get_bug_fix_preview.",
     { id: z.string().uuid(), reportId: z.string().uuid().optional() },
     { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id, reportId }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/bug-reports${reportId ? `/${reportId}` : ""}`), toText),
   );
+  registerApiTool(server, "get_bug_fix_preview",
+    "Read a bug report's linked repair, current AI credit price, eligibility, preview and customer verification state. " +
+    "A successful build or promotion is not evidence that the original bug is fixed. Previews use the current backend/data. " +
+    "Open the project's dashboard to review, test, promote or discard the linked change through Changes.",
+    { id: z.string().uuid(), reportId: z.string().uuid() },
+    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    async ({ id, reportId }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/bug-reports/${reportId}/fix-preview`), toText),
+  );
+  registerApiTool(server, "prepare_bug_fix_preview",
+    "Prepare an operator-reviewed frontend repair linked to a completed bug diagnosis. Read get_bug_fix_preview first. " +
+    "Only call after the user approves the returned credit price and acknowledges that testing uses their current backend and can change real data. " +
+    "The repair is priced separately from diagnosis and charged only for a valid proposed change. Does not publish the change. " +
+    "Repeated submissions return the existing request. Set previousChangeId only after explicit approval for another paid attempt " +
+    "after an ended request or a live check reporting still broken. Review and promote/discard in the dashboard Changes tab.",
+    { id: z.string().uuid(), reportId: z.string().uuid(), acceptedPriceCredits: z.number().int().min(0),
+      acknowledgeSharedBackend: z.literal(true), previousChangeId: z.string().uuid().optional() },
+    { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    async ({ id, reportId, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/bug-reports/${reportId}/fix-preview`,
+      { method: "POST", body: JSON.stringify(body) }), toText),
+  );
+  registerApiTool(server, "record_bug_fix_check",
+    "Record the customer's result after they deploy the promoted repair through their normal production steps and reproduce the original problem on the live app. " +
+    "Never infer fixed=true from build, preview or promotion success. Read get_bug_fix_preview for the latest changeId and publishCommitSha. " +
+    "Call only when the user explicitly reports their live-app check. A later rollback or alteration invalidates an earlier confirmation.",
+    { id: z.string().uuid(), reportId: z.string().uuid(), changeId: z.string().uuid(), publishCommitSha: z.string().min(1).max(100),
+      fixed: z.boolean(), liveAppChecked: z.literal(true) },
+    { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    async ({ id, reportId, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/bug-reports/${reportId}/fix-verification`,
+      { method: "POST", body: JSON.stringify(body) }), toText),
+  );
+
 }

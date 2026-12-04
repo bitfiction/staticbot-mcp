@@ -317,3 +317,8 @@ of the 2-credit price. Staticbot-owned findings and failed/refused diagnoses are
 45 seconds by default (up to 90 with a longer client timeout), then returns the saved report ID and dashboard link. Continue with `get_bug_report`
 using that ID; omit `reportId` to list the project's reports. A pending response is not a diagnosis,
 and applying a known platform fix remains a separate approved action. Requires the app feature flag.
+
+
+Frontend findings can offer a repair preview: read `get_bug_fix_preview`, confirm the separate AI credit price and shared-backend warning with the customer, then call `prepare_bug_fix_preview`. Staticbot reviews the repair before building it. The linked request appears in the dashboard's report and Changes tab; customers test it there and choose whether to promote or discard it. Backend and database findings keep their platform-fix or manual steps.
+
+After the customer deploys the promoted repair and repeats the original steps on the live app, `record_bug_fix_check` records their explicit result. Build or promotion success alone must never be treated as confirmation that a bug is fixed.

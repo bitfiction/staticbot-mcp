@@ -20,6 +20,7 @@ const server = createServer({
       if (failPolling) throw new Error("transient read failure");
       return { ...saved, report: { id: reportId, status: pollStatus, cause: "Known issue" } };
     }
+    if (path === `${base}/${reportId}/fix-preview` || path === `${base}/${reportId}/fix-verification`) return { canPrepare: true, priceCredits: 5 };
     throw new Error(`Unexpected request: ${path}`);
   },
 });
@@ -69,5 +70,19 @@ try {
   await client.callTool({ name: "get_bug_report", arguments: { id } });
   assert.equal(calls.at(-1).path, base);
   assert.equal(calls.at(-1).method, "GET");
+  await client.callTool({ name: "get_bug_fix_preview", arguments: { id, reportId } });
+  assert.equal(calls.at(-1).method, "GET");
+  const prepare = { id, reportId, acceptedPriceCredits: 5, acknowledgeSharedBackend: true };
+  result = await client.callTool({ name: "prepare_bug_fix_preview", arguments: prepare });
+  assert.notEqual(result.isError, true);
+  assert.equal(calls.at(-1).body.acceptedPriceCredits, 5);
+  const count = calls.length;
+  result = await client.callTool({ name: "prepare_bug_fix_preview", arguments: { ...prepare, acknowledgeSharedBackend: false } });
+  assert.equal(result.isError, true); assert.equal(calls.length, count);
+  result = await client.callTool({ name: "record_bug_fix_check", arguments: { id, reportId, changeId: reportId, publishCommitSha: "sha", fixed: false, liveAppChecked: true } });
+  assert.notEqual(result.isError, true);
+  assert.equal(calls.at(-1).body.fixed, false);
+  result = await client.callTool({ name: "record_bug_fix_check", arguments: { id, reportId, changeId: reportId, publishCommitSha: "sha", fixed: true, liveAppChecked: false } });
+  assert.equal(result.isError, true);
   console.log("Bug report contracts passed: explicit consent, bounded wait, saved-ID recovery, reads and validation");
 } finally { await client.close(); await server.close(); }

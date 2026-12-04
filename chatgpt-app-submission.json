@@ -1615,6 +1615,30 @@
         "open_world_justification": "Resuming sync can change the customer Supabase backend and hosted application.",
         "destructive_justification": "Can approve destructive SQL that removes data; resuming requires explicit approval of expectedRunId."
       }
+    },
+    "report_app_bug": {
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Creates a saved bug report and may start a 2-credit AI diagnosis only with explicit consent.",
+        "open_world_justification": "Collects read-only evidence from the connected Supabase project and repository; an opted-in diagnosis calls the model provider.",
+        "destructive_justification": "Does not apply fixes, change app data, deploy or write to the connected backend."
+      }
+    },
+    "get_bug_report": {
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads saved bug reports and approved verdicts without restarting investigations or spending credits.",
+        "open_world_justification": "Reads stored status and sanitized findings from the authenticated Staticbot API.",
+        "destructive_justification": "Does not change reports, apply fixes or modify the connected application."
+      }
     }
   },
   "test_cases": [

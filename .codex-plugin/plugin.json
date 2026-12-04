@@ -1,6 +1,6 @@
 {
   "name": "staticbot",
-  "version": "1.8.5",
+  "version": "1.8.6",
   "description": "Deploy web apps, migrate application backends, and keep deployed apps synchronized with Staticbot.",
   "author": {
     "name": "BITFICTION, s.r.o.",

@@ -1,6 +1,6 @@
 {
   "name": "@staticbot/mcp",
-  "version": "1.8.5",
+  "version": "1.8.6",
   "mcpName": "io.github.bitfiction/staticbot",
   "description": "MCP server for the Staticbot API",
   "license": "MIT",
@@ -50,7 +50,7 @@
     "dev": "tsx src/index.ts",
     "start": "node dist/index.js",
     "smoke": "node scripts/smoke-test.mjs",
-    "test": "npm run build && npm run smoke && npm run validate:hosted && npm run validate:discovery && npm run validate:versions && npm run validate:redaction && npm run validate:migrations && npm run validate:site-scans && npm run validate:project-operations && npm run validate:backend-operations && npm run validate:cutover && npm run validate:release && npm run validate:project-launch && npm run validate:submission && npm run validate:api-parity && npm run validate:sync-merge && npm run validate:sync-approvals",
+    "test": "npm run build && npm run smoke && npm run validate:hosted && npm run validate:discovery && npm run validate:versions && npm run validate:redaction && npm run validate:migrations && npm run validate:site-scans && npm run validate:project-operations && npm run validate:backend-operations && npm run validate:cutover && npm run validate:release && npm run validate:project-launch && npm run validate:submission && npm run validate:api-parity && npm run validate:sync-merge && npm run validate:sync-approvals && npm run validate:bug-reports",
     "validate:hosted": "node --test scripts/check-hosted-discovery.mjs",
     "validate:discovery": "node scripts/validate-discovery-prompts.mjs",
     "prepack": "npm run build",
@@ -69,7 +69,8 @@
     "validate:release": "node scripts/check-release-contracts.mjs",
     "validate:project-launch": "node scripts/check-project-launch-contracts.mjs",
     "validate:sync-merge": "node scripts/check-sync-merge-contracts.mjs",
-    "validate:sync-approvals": "node scripts/check-sync-approval-contracts.mjs"
+    "validate:sync-approvals": "node scripts/check-sync-approval-contracts.mjs",
+    "validate:bug-reports": "node scripts/check-bug-report-contracts.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",

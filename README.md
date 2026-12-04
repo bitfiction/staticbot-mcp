@@ -308,3 +308,12 @@ These apply to the local server. The hosted server needs none of them.
 ## License
 
 MIT
+
+### App problem reports
+
+Use `report_app_bug` with a connected project ID and a symptom to start a read-only investigation.
+Known-issue matching is free. `allowAiDiagnosis` defaults to false; set it to true only after approval
+of the 2-credit price. Staticbot-owned findings and failed/refused diagnoses are free. The tool waits
+up to 90 seconds, then returns the saved report ID and dashboard link. Continue with `get_bug_report`
+using that ID; omit `reportId` to list the project's reports. A pending response is not a diagnosis,
+and applying a known platform fix remains a separate approved action. Requires the app feature flag.

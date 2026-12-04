@@ -13,6 +13,7 @@ PUT /api/v1/connected-projects/{}/google-sign-in
 # Anonymous browser website-check journey; MCP uses authenticated owned site-scan routes.
 GET /api/v1/public/site-scans/{}
 GET /api/v1/public/site-scans/{}/screenshot
+GET /api/v1/public/site-scans/reports/{}
 POST /api/v1/public/site-scans
 POST /api/v1/public/site-scans/{}/report
 

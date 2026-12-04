@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import type { ToolContext } from "../context.js";
+import { registerBugReportTools } from "../tools/bug-reports.js";
 import { registerAccountTools } from "../tools/account.js";
 import { registerBackendOperationTools } from "../tools/backend-operations.js";
 import { registerAwsHostingTools } from "../tools/aws-hosting.js";
@@ -21,7 +22,7 @@ import { registerStackTools } from "../tools/stacks.js";
 import { registerTemplateTools } from "../tools/templates.js";
 
 export const SERVER_NAME = "staticbot";
-export const SERVER_VERSION = "1.8.5";
+export const SERVER_VERSION = "1.8.6";
 
 /**
  * The tool registry, shared by every transport.
@@ -54,6 +55,7 @@ export function createServer(context: ToolContext): McpServer {
   registerMigrationTools(server, context);
   registerConnectedProjectTools(server, context);
   registerProjectOperationTools(server, context);
+  registerBugReportTools(server, context);
   registerProjectReleaseTools(server, context);
   registerProjectLaunchTools(server, context);
   registerBackendOperationTools(server, context);

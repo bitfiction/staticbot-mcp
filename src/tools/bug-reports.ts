@@ -16,8 +16,9 @@ export function registerBugReportTools(server: McpServer, { apiFetch, toText }: 
     "Report a problem with a connected app and collect read-only evidence. Known-issue matching is free. " +
     "Set allowAiDiagnosis=true only after the user approves spending 2 AI credits if no known issue matches; " +
     "Staticbot-owned findings and failed/refused diagnoses are free. Nothing is applied to the app. " +
-    "The workspace allows 20 reports per UTC day (429). Waits at most waitSeconds for a finding, then returns " +
-    "the saved report ID, current status and dashboard URL. A pending report is not a diagnosis. " +
+    "The workspace allows 20 reports per UTC day (429). Waits up to waitSeconds (default 45, maximum 90) for a finding, then returns " +
+    "the saved ID and dashboard URL. Use values above 45 only with a client request timeout over 90 seconds. Returns " +
+    "the current status; a pending report is not a diagnosis. " +
     "Use get_bug_report to continue; never file a duplicate because investigation is slow or polling fails. " +
     "Applying a returned platformUpdateId is a separate action requiring user approval.",
     {
@@ -26,18 +27,18 @@ export function registerBugReportTools(server: McpServer, { apiFetch, toText }: 
       whatTheyDid: z.string().max(4000).optional(),
       whenNoticed: z.string().datetime({ offset: true }).optional(),
       allowAiDiagnosis: z.boolean().default(false),
-      waitSeconds: z.number().int().min(0).max(90).default(90),
+      waitSeconds: z.number().int().min(0).max(90).default(45),
     },
     { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     async ({ id, symptomText, whatTheyDid, whenNoticed, allowAiDiagnosis, waitSeconds }, extra) => {
       const base = `/api/v1/connected-projects/${id}/bug-reports`;
+      const deadline = Date.now() + waitSeconds * 1000;
       let result = await apiFetch(base, {
         method: "POST", body: JSON.stringify({ symptomText, whatTheyDid, whenNoticed, allowAiDiagnosis }),
         signal: extra.signal,
       }) as ReportResponse;
       const reportId = z.string().uuid().safeParse(result?.report?.id);
       if (!reportId.success) return apiToolResult(result, toText);
-      const deadline = Date.now() + waitSeconds * 1000;
       while (pending.has(result.report.status) && Date.now() < deadline && !extra.signal.aborted) {
         try {
           await delay(Math.min(Math.max(result.pollAfterMs ?? 5000, 1000), deadline - Date.now()), undefined,

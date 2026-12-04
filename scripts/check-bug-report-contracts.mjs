@@ -30,6 +30,8 @@ try {
   await client.connect(a);
   const { tools } = await client.listTools();
   assert.equal(tools.find(t => t.name === "report_app_bug").annotations.readOnlyHint, false);
+  assert.equal(tools.find(t => t.name === "report_app_bug").inputSchema.properties.waitSeconds.default, 45,
+    "Default polling budget must leave time inside the SDK's 60-second request timeout");
   assert.equal(tools.find(t => t.name === "get_bug_report").annotations.readOnlyHint, true);
 
   const file = async (overrides = {}) => client.callTool({ name: "report_app_bug", arguments: {

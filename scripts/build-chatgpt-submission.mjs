@@ -34,7 +34,9 @@ const convertCase = ({ description, user_prompt, tools_triggered, expected_outpu
   ...(expected_output_url ? { expected_output_url } : {}),
 });
 for (const test of submission.test_cases) {
-  assert(Object.hasOwn(submission.tools, test.tools_triggered), "unknown review test tool");
+  for (const name of test.tools_triggered.split(",").map((name) => name.trim())) {
+    assert(Object.hasOwn(submission.tools, name), `unknown review test tool: ${name}`);
+  }
 }
 const { skills, mcpServers, interface: listing, ...metadata } = source;
 assert.equal(new URL(listing.supportURL).protocol, "https:");
@@ -55,7 +57,7 @@ const manifest = {
         },
       },
       publication: {
-        release_notes: "Initial directory submission for Staticbot hosting, migrations, and Continuous Sync. Includes website and DNS checks, migration plan review, and connected-project release management.",
+        release_notes: "Initial directory submission for Staticbot hosting, migrations, and Continuous Sync. Review examples cover workspace discovery, deployment and DNS inspection, migration-plan review without execution, a confirmed connected-project preview build, and public website analysis.",
       },
     },
   },

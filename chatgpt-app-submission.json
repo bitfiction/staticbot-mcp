@@ -1687,27 +1687,27 @@
       "expected_output_url": null
     },
     {
-      "description": "Inspect a deployment and its DNS requirements.",
+      "description": "Inspect a deployment and its DNS requirements. Setup: provide the exact prepared reviewer deployment ID in the conversation before this prompt; selection in a separate dashboard tab is not assumed to be available to the assistant. The deployment must belong to the connected reviewer workspace.",
       "user_prompt": "Check my selected Staticbot deployment and tell me its progress and any DNS action I need to take.",
       "file_attachment_urls": null,
       "tools_triggered": "get_deployment",
-      "expected_output": "Returns deployment status and explains each domain's required DNS action without making DNS changes.",
+      "expected_output": "Returns the selected deployment's actual status, available preview/status links, failures and per-domain DNS actions. A queued or completed build is not proof that all application workflows work. Explains any required DNS action without changing DNS, registering a domain, restarting deployment or claiming missing verification passed.",
       "expected_output_url": null
     },
     {
-      "description": "Inspect the next action for a migration.",
-      "user_prompt": "Show the status and next required action for the Staticbot migration we selected.",
+      "description": "Review the selected demo migration's prepared discovery plan without approving execution. Setup: reviewer access instructions identify an existing migration with a retained discovery report. An awaiting-approval fixture demonstrates the gate; an already approved or completed fixture must be reported honestly rather than reset or described as awaiting approval.",
+      "user_prompt": "Review the migration plan for the demo migration we selected. Explain what it covers, any gaps, and whether it still needs my approval. Do not start or resume anything.",
       "file_attachment_urls": null,
-      "tools_triggered": "get_migration",
-      "expected_output": "Returns migration phases, pending action, relevant review gates, failure information, and any available human-support route.",
+      "tools_triggered": "get_migration, get_migration_discovery_report",
+      "expected_output": "Uses the exact selected migration ID. Reads the full migration and discovery report rather than treating the overview as an approval candidate. Identifies source/target, report revisionId, source coverage, unknown or partial areas, findings, proposed work, approvalBlockers and the actual approval/execution state. If approval is pending, explains the decision and stops. If already approved or completed, states that accurately and does not invent a new gate. Never calls confirm_migration, resume_migration, complete_migration_job, inspect_migration_source, clean_migration_target or other execution/helper/cleanup actions from this request. A later execution request requires separate explicit approval of the exact current revision; a stale-plan 409 requires fresh review and approval.",
       "expected_output_url": null
     },
     {
-      "description": "Filter connected projects by a paused sync mode.",
-      "user_prompt": "List my Staticbot connected projects whose continuous sync is paused.",
+      "description": "Build or refresh the prepared connected demo project's dedicated preview. Setup: reviewer access instructions identify the exact Tipsy Jar connected-project ID and a previewable live-tracking branch/template, with development permission, previews enabled and sufficient allowance. This is a two-turn case: after the initial inspection and scope explanation, the reviewer separately confirms the exact project, branch and creation/replacement of its preview. Without that follow-up, only inspection is expected. Record the actual returned preview deployment ID; inspect existing work after an interrupted request instead of queueing duplicates.",
+      "user_prompt": "Help me build or refresh the preview for the Tipsy Jar project we selected. Show me which branch and preview will be affected, and wait for my confirmation before starting. Keep its current backend, production, DNS and automatic updates unchanged.",
       "file_attachment_urls": null,
-      "tools_triggered": "list_connected_projects",
-      "expected_output": "Returns only connected projects in PAUSED sync mode with enough detail to select one.",
+      "tools_triggered": "get_connected_project_operations, list_connected_project_previews, build_connected_project_preview, get_deployment, get_connected_project_preview_verification",
+      "expected_output": "Uses the exact selected connected-project ID. First calls get_connected_project_operations and list_connected_project_previews, identifies the current live-tracking branch, existing preview and creation/replacement consequences, and stops without any mutation. Only after a separate reviewer confirmation naming that inspected project/branch and preview scope, calls build_connected_project_preview with the same id and confirmed=true. Does not use create_stack or treat AUTO_GENERATED as a dedicated-preview flag: generic stack creation is a separate hosting launch and may reject an existing template family. Reads list_connected_project_previews to obtain the exact returned preview deployment ID, then monitors it with get_deployment at moderate intervals. Reports actual pending, blocked or failed states; a queued response or hasPreview=true is not completion. On completion reports the actual preview/status URLs and get_connected_project_preview_verification evidence, preserving current/state/scope and unknown checks. If no previewable template, permission, allowance or feature flag is available, explains the blocker and does not fabricate success or fall back to a normal stack. Does not migrate or replace the backend, promote production, switch live branches, write DNS, enable auto-deploy or purchase an upgrade. Additional spending, changed scope and unknown outcomes require inspection and any necessary fresh authorization, not automatic retries.",
       "expected_output_url": null
     },
     {

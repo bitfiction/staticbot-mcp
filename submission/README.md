@@ -1,6 +1,24 @@
 # ChatGPT remote submission
 
-## Latest verification — 2026-11-13
+## Review-case update — 2026-12-05
+
+The draft keeps five positive and three negative cases. Migration status inspection now reviews
+the selected discovery report and its actual approval state without authorizing execution. The
+paused-sync filter example is replaced by a dedicated connected-project preview build after
+inspection and a separate confirmation; production, the backend, DNS and automatic updates
+remain outside that request. Generic create_stack with AUTO_GENERATED assigns a hostname to
+a normal hosting stack; it does not select the dedicated preview lifecycle and can hit the
+duplicate-template-family guard. The case uses build_connected_project_preview instead. Template discovery, deployment/DNS inspection and website
+analysis remain covered. Negative cases are unchanged; paused sync is still supported.
+
+The builder and submission validator accept comma-separated tool names for multi-step cases.
+Expectations describe conditional target selection, honest pending/error outcomes and separate
+approval for migration writes or additional spending. The rehearsal script follows these cases. Reviewer setup must supply exact project, deployment
+and migration IDs in the conversation; dashboard selection is not implicit MCP context.
+Local package checks do not establish reviewer OAuth, native ChatGPT/Claude workflow execution,
+fixture readiness or a completed demo recording. Earlier verification below is historical.
+
+## Earlier verification — 2026-11-13
 
 The production audit before the project-launch implementation found 139 V1 operations and hosted
 MCP `1.8.44-prod` at committed main `c20eb35`, with 121 tools covering 131 routes and eight deliberate

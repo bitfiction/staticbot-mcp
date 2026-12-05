@@ -33,7 +33,11 @@ try {
   }
   assert.equal(submission.test_cases.length, 5, "review needs exactly five positive cases");
   assert.equal(submission.negative_test_cases.length, 3, "review needs exactly three negative cases");
-  for (const test of submission.test_cases) assert(submission.tools[test.tools_triggered], "unknown review test tool");
+  for (const test of submission.test_cases) {
+    for (const name of test.tools_triggered.split(",").map((name) => name.trim())) {
+      assert(submission.tools[name], `unknown review test tool: ${name}`);
+    }
+  }
   for (const subtitle of [submission.app_info.subtitle, manifest.interface.shortDescription]) {
     assert(subtitle.trim() && subtitle.length <= 30 && !/[\r\n]/.test(subtitle), "listing subtitle must fit 30 characters");
   }

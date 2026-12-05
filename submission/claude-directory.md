@@ -1,0 +1,120 @@
+# Claude directory submission
+
+The Claude directory (portal: `claude.ai/directory/manage`, any paid Claude plan) takes two kinds of
+listing, and Anthropic asks for both when a plugin uses a remote server:
+
+1. **MCP connector**: the hosted server `https://mcp.staticbot.dev/mcp`. It shows under Connectors in
+   claude.ai web, desktop and mobile, and in Cowork. It lists as *Community* after an automatic scan;
+   *Verified* happens only if Anthropic escalates it, and there is no application for it.
+2. **Plugin bundle**: `plugins/staticbot/` in `bitfiction/staticbot-mcp`, with the skills and a reference
+   to the same server URL. Submit it after the connector, from the same organization, and pair the two.
+
+This is the Claude counterpart of the ChatGPT package in `README.md` here. Nothing in this file or in
+`plugins/staticbot/` is read by the ChatGPT builder or its submission check.
+
+State on 2026-12-05: neither listing has been submitted. Every tool now carries a title (unreleased).
+The OAuth client for the connector does not exist yet.
+
+## Connector listing
+
+Values to paste. Re-read them against `.codex-plugin/plugin.json` `interface` before submitting.
+
+| Field | Value |
+|---|---|
+| Server URL | `https://mcp.staticbot.dev/mcp` |
+| Name (≤100) | Staticbot |
+| One-liner (≤200) | Deploy web apps, migrate Lovable and Base44 apps to infrastructure you control, and keep them in sync. |
+| Description (≤2000) | `.codex-plugin/plugin.json` `interface.longDescription` |
+| Categories (1–5) | Developer tools (plus whatever else the portal offers that fits) |
+| Documentation | https://www.staticbot.dev/platform/mcp-server |
+| Privacy policy | https://www.staticbot.dev/privacy |
+| Support | https://www.staticbot.dev/contact (hello@staticbot.dev) |
+| Icon | `assets/staticbot-icon.png` (512×512 PNG) |
+| URL slug | `staticbot`. **Permanent once published.** |
+
+The compliance step needs seven acknowledgements: directory guidelines, first-party API, no financial
+transfers, no AI media generation, no prompt injection, no conversation data collection, public docs.
+
+**Test and launch.** The portal asks you to confirm that every tool has been run, through MCP Inspector
+or as a custom connector in Claude. Do not put credentials in the portal. If the listing goes to
+Verified review, a reviewer asks for test access by email. Use the dedicated reviewer account from the
+ChatGPT work, never the main testing account. Its email still has to be verified, and it needs the realm
+`offline_access` role.
+
+## Authentication: Anthropic-held credentials
+
+Decided 2026-12-05. A directory user cannot type a client ID, so the `staticbot-claude` route used for
+custom connectors does not work for a listing. We also chose not to let Claude register itself: Claude
+registers a new client on every fresh connection, and the realm caps anonymous registration at 200
+clients (`max-clients`), which would also lock out Lovable's connector.
+
+To do (production change, needs the owner's approval):
+
+- Add a **confidential** client to `staticbot-control-center/docker/keycloak/shared/mcp/mcp-clients.json`
+  and apply it with `apply-mcp-clients.sh`. Settings: redirect URI exactly
+  `https://claude.ai/api/mcp/auth_callback`, PKCE S256, optional scopes `staticbot:read`,
+  `staticbot:write` and `offline_access`. The ChatGPT connect failed with `invalid_scope` until
+  `offline_access` was attached to its client.
+- In the portal: Authentication requirement **Always required** → OAuth sign-in → **Anthropic-held
+  client credentials**. Enter the client ID, choose **Anthropic holds a client secret** and enter the
+  secret. The portal never shows the secret again. Later changes go through the listing's
+  *Connection & authentication* section, and a new client ID waits for a reviewer.
+- Keep the public `staticbot-claude` client. It is what people use when they add the URL as a custom
+  connector, which never uses the portal's secret.
+
+Claude-side requirements to keep in mind:
+
+- Anthropic connects from `160.79.104.0/21`, so nothing in front of Keycloak or the MCP ingress may
+  block that range.
+- Discovery, registration and token calls time out after 10 s, and refresh calls after 30 s.
+- An unauthenticated request must get a 401 (already true). A dead refresh token must get
+  `invalid_grant`.
+
+## Tools
+
+Every tool now has a `title` plus explicit `readOnlyHint`, `destructiveHint` and `openWorldHint`.
+`registerApiTool` requires them through `StaticbotToolAnnotations`, and the smoke test checks the served
+descriptors (see `docs/tool-annotations.md`). Release the MCP server with `release.sh` before
+submitting, so the portal's scan sees the titles. The titles are additive for ChatGPT: its submission
+check compares only the three hints, and OpenAI's own examples use the same `title` field.
+
+Other review rules we already meet:
+
+- Tool names are at most 64 characters.
+- Reads and writes are separate tools.
+- No tool accepts credentials.
+- The server calls only Staticbot's own API, on Staticbot's domain.
+
+## Plugin bundle
+
+- The folder is `plugins/staticbot/`. The directory refuses paths outside the plugin folder and
+  symbolic links, so the bundle carries a **copy** of `skills/` and the icon. Edit skills in `skills/`,
+  run `npm run sync:claude-plugin` and commit both. `npm test` (`validate:claude-plugin`) fails when the
+  copy drifts, and `check-versions.mjs` keeps its `version` with the package. Raise the version on every
+  release, because the directory picks up each commit on the tracked branch.
+- It references the remote server (`.mcp.json`, `type: http`), so it works in claude.ai chat, which
+  ignores local servers. It declares the hosts it reaches under `network.hosts`.
+- Validate with `claude plugin validate ./plugins/staticbot`. It passed on 2026-12-05 with nothing to
+  report. The portal runs more checks, a safety scan and a policy review.
+- The icon is taken only at the first portal save or submission; changing it later does nothing.
+- The repository must be public before the listing goes live.
+- Why not submit the repository root: its plugin starts `npx` without a pinned version, which blocks
+  in the directory, and it needs a local API key that claude.ai cannot provide. The root plugin stays
+  as it is for Claude Code users of our own marketplace (`/plugin marketplace add
+  bitfiction/staticbot-mcp`).
+
+## Open questions
+
+- **Claude Code sign-in.** Claude Code does not use the claude.ai client. It signs in with its own Client
+  ID Metadata Document and a localhost redirect. Our Keycloak advertises no CIMD support and accepts
+  self-registration only for `*.lovable.dev`, so the bundle's remote server will probably fail to sign
+  in when used directly from Claude Code. Once the connector is live, check whether a claude.ai
+  connection covers Claude Code. Until then, the Claude Code path is the root plugin with an API key.
+- Whether the portal accepts a public client with no secret, in which case `staticbot-claude` could be
+  entered as it is. The docs say confidential.
+- MCP Apps (interactive UI in chat) are a separate decision. In Claude, embedded pages are available
+  only under a Verified listing, and OpenAI Apps SDK widgets would need migrating to the MCP Apps SDK.
+
+Sources: claude.com/docs/directory/publish, /docs/connectors/building/submission, /review-criteria,
+/authentication, /docs/connectors/verification, /docs/plugins/submit, /pre-submission-checklist,
+/platform-support, /build (read 2026-12-05).

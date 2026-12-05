@@ -28,6 +28,9 @@ const found = {
   "package-lock.json root package": packageLockJSON.packages?.[""]?.version,
   ".codex-plugin/plugin.json": json(".codex-plugin/plugin.json").version,
   ".claude-plugin/plugin.json": json(".claude-plugin/plugin.json").version,
+  // The Claude directory picks up every commit on the tracked branch and expects the version to rise
+  // with each release, so the bundle moves with the package like the other manifests.
+  "plugins/staticbot/.claude-plugin/plugin.json": json("plugins/staticbot/.claude-plugin/plugin.json").version,
   "src/server/create-server.ts": readFileSync(join(root, "src/server/create-server.ts"), "utf8")
     .match(/SERVER_VERSION\s*=\s*"([^"]+)"/)?.[1],
   "server.json": serverJSON.version,

@@ -1,5 +1,14 @@
 # ChatGPT remote submission
 
+## Public and private material
+
+Keep shared setup instructions and the remote MCP configuration in this tracked directory.
+Store local reviewer rehearsal notes, account identifiers, fixture inventories and recording
+preparation under `submission/private/`, which Git ignores. The local rehearsal is
+`submission/private/reviewer-rehearsal.md`; it is not distributed in the plugin ZIP.
+Reviewer passwords, tokens and credentials belong only in the portal's secure reviewer-access
+fields, never in the repository or public archive. Ignoring a file does not remove older commits.
+
 ## Review-case update — 2026-12-05
 
 The draft keeps five positive and three negative cases. Migration status inspection now reviews

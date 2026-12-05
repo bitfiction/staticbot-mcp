@@ -4,3 +4,6 @@ dist/
 *.bak
 docs/
 artifacts/chatgpt/
+
+# Local reviewer notes and fixture inventories
+/submission/private/

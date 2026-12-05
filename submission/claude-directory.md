@@ -13,7 +13,7 @@ This is the Claude counterpart of the ChatGPT package in `README.md` here. Nothi
 `plugins/staticbot/` is read by the ChatGPT builder or its submission check.
 
 State on 2026-12-05: neither listing has been submitted. Every tool now carries a title (unreleased).
-The OAuth client for the connector is defined (control-center `57cea61`) but not yet applied to prod.
+The OAuth client `staticbot-claude-directory` is live in prod (applied and verified 2026-12-05).
 
 ## Connector listing
 
@@ -48,7 +48,7 @@ custom connectors does not work for a listing. We also chose not to let Claude r
 registers a new client on every fresh connection, and the realm caps anonymous registration at 200
 clients (`max-clients`), which would also lock out Lovable's connector.
 
-The client is defined, but not yet applied to prod:
+The client is live in prod. It was applied and verified on 2026-12-05: prod's sign-in page accepts it with the full scope set including `offline_access`, a foreign redirect gets 400, and a token request without the secret is rejected.
 
 - `staticbot-claude-directory` is in `staticbot-control-center/docker/keycloak/shared/mcp/mcp-clients.json`
   (control-center commit `57cea61`). It is confidential, uses redirect URI exactly

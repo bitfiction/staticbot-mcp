@@ -2213,6 +2213,15 @@
         }
       }
     },
+    "/api/v1/mcp/tool-calls" : {
+      "post" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
+      }
+    },
     "/api/v1/migrations/jobs/{jobId}/complete" : {
       "parameters" : [ {
         "name" : "jobId",

@@ -14,6 +14,8 @@ const requests = [];
 const fixture = createHttpServer(async (request, response) => {
   let raw = ''; for await (const chunk of request) raw += chunk;
   const body = raw ? JSON.parse(raw) : null;
+  // Telemetry is tested separately; this fixture asserts customer-resource requests.
+  if (request.url === "/api/v1/mcp/tool-calls") { response.writeHead(204); return response.end(); }
   requests.push({ method: request.method, path: request.url, body, headers: request.headers });
   const reply = (status, result) => { response.writeHead(status, { 'Content-Type': 'application/json' }); response.end(JSON.stringify(result)); };
   if (body?.expectedProjectRef === 'changed' || body?.expectedCommitSha === 'b'.repeat(40) || body?.expectedTargetSupabaseUrl === 'https://changed.supabase.co') {

@@ -29,6 +29,8 @@ const requests = [];
 const apiServer = createHttpServer(async (request, response) => {
   let body = "";
   for await (const chunk of request) body += chunk;
+  // Telemetry is tested separately; this fixture asserts customer-resource requests.
+  if (request.url === "/api/v1/mcp/tool-calls") { response.writeHead(204); return response.end(); }
   requests.push({ method: request.method, url: request.url, headers: request.headers, body });
   const url = new URL(request.url, "http://localhost");
   const json = (status, payload) => {
@@ -185,7 +187,7 @@ try {
           id: migrationId, action: "RECHECK_SQL_SYNTAX", ...(confirmed === undefined ? {} : { confirmed }),
         })).isError, true);
       }
-      assert.equal(requests.length, recoveryBeforeInvalid, "Invalid snapshots or missing re-prepare approval must make no HTTP call");
+      assert.equal(requests.length, recoveryBeforeInvalid, "Invalid snapshots or missing re-prepare approval must make no customer-resource HTTP call");
 
       const recovery = await ok("get_migration_source_recovery", { id: migrationId });
       assert.deepEqual(recovery.structuredContent.result, { eligible: true, revisionId,

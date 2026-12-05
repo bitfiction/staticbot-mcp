@@ -5,6 +5,7 @@
 # Signed email-link action and hosted connection registration are not agent tools.
 GET /api/v1/onboarding/unsubscribe
 POST /api/v1/mcp/client-connections
+POST /api/v1/mcp/tool-calls
 
 # Credential values must never enter MCP tool arguments; use the browser handoff.
 POST /api/v1/migrations/{}/jobs/{}/provide-base44-secrets

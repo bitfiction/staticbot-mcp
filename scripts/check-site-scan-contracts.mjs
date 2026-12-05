@@ -12,6 +12,8 @@ const requests = [];
 const api = createHttpServer(async (request, response) => {
   let body = "";
   for await (const chunk of request) body += chunk;
+  // Telemetry is tested separately; this fixture asserts customer-resource requests.
+  if (request.url === "/api/v1/mcp/tool-calls") { response.writeHead(204); return response.end(); }
   requests.push({ method: request.method, url: request.url, headers: request.headers, body });
   const send = (status, value) => {
     response.writeHead(status, { "Content-Type": "application/json" });

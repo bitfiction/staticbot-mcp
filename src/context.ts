@@ -12,10 +12,20 @@ export interface ApiRequestOptions extends RequestInit {
  * that varies by caller belongs here.
  */
 export interface ToolContext {
+  /** Best-effort hosted telemetry. Never includes arguments, results or error messages. */
+  recordToolCall?(call: ToolCallObservation): Promise<void>;
   /** Calls the Staticbot API with whatever credential this invocation is entitled to. */
   apiFetch(path: string, options?: ApiRequestOptions): Promise<unknown>;
   /** Renders a payload for the model. */
   toText(data: unknown): string;
+}
+
+export interface ToolCallObservation {
+  id: string;
+  toolName: string;
+  readOnly: boolean;
+  failed: boolean;
+  durationMs: number;
 }
 
 export function toText(data: unknown): string {

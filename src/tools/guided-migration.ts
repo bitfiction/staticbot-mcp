@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
-import { apiToolOutputSchema, apiToolResult } from "../server/api-tool.js";
+import { apiToolOutputSchema, apiToolResult, trackTool } from "../server/api-tool.js";
 
 const workflow = `# Guided Lovable and Base44 migration
 
@@ -36,6 +36,7 @@ export function registerGuidedMigrationTool(server: McpServer): void {
       outputSchema: apiToolOutputSchema,
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
-    async () => apiToolResult(workflow, String),
+    trackTool(server, "get_guided_migration_workflow", { readOnlyHint: true },
+      async () => apiToolResult(workflow, String)),
   );
 }

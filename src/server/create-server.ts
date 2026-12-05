@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import type { ToolContext } from "../context.js";
+import { configureToolTelemetry } from "./api-tool.js";
 import { registerBugReportTools } from "../tools/bug-reports.js";
 import { registerAccountTools } from "../tools/account.js";
 import { registerBackendOperationTools } from "../tools/backend-operations.js";
@@ -39,6 +40,8 @@ export function createServer(context: ToolContext): McpServer {
     { name: SERVER_NAME, version: SERVER_VERSION },
     { instructions: "For the Staticbot website's Lovable or Base44 migration prompt, read get_guided_migration_workflow and check get_account_status. Follow Staticbot's pending actions and obtain the user's required approvals. Enter credentials in the Staticbot dashboard or the client's secure configuration." },
   );
+
+  configureToolTelemetry(server, context);
 
   // Registered first so it reads first in the tool list: it is the call that tells an agent
   // what is connected and what the user still has to choose.

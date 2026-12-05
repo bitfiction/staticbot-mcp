@@ -1,6 +1,44 @@
 import type { McpServer, ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult, ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
 import { z, type ZodRawShape } from "zod";
+import { randomUUID } from "node:crypto";
+import type { ToolContext } from "../context.js";
+
+const contexts = new WeakMap<McpServer, ToolContext>();
+
+export function configureToolTelemetry(server: McpServer, context: ToolContext): void {
+  contexts.set(server, context);
+}
+
+/** Count tool invocations, not the number of HTTP requests made inside a tool. */
+export function trackTool<InputShape extends ZodRawShape>(
+  server: McpServer, name: string, annotations: ToolAnnotations, handler: ToolCallback<InputShape>,
+): ToolCallback<InputShape> {
+  // SDK ToolCallback is a conditional type over schema formats. Keep that type at the boundary;
+  // this wrapper only forwards its unchanged arguments and result.
+  const invoke = handler as unknown as (...parameters: Parameters<ToolCallback<InputShape>>) => CallToolResult | Promise<CallToolResult>;
+  const tracked = async (...args: Parameters<ToolCallback<InputShape>>) => {
+    const started = Date.now();
+    const id = randomUUID();
+    let failed = true;
+    try {
+      const result = await invoke(...args);
+      failed = result.isError === true;
+      return result;
+    } finally {
+      const record = contexts.get(server)?.recordToolCall;
+      if (record) {
+        try {
+          await record({ id, toolName: name, readOnly: annotations.readOnlyHint === true,
+            failed, durationMs: Math.max(0, Date.now() - started) });
+        } catch {
+          // A telemetry outage must preserve the tool's original result or exception.
+        }
+      }
+    }
+  };
+  return tracked as unknown as ToolCallback<InputShape>;
+}
 
 /**
  * Staticbot's public API is the source of truth for response DTOs. MCP tools preserve those JSON or text
@@ -37,7 +75,7 @@ export function registerApiTool<InputShape extends ZodRawShape>(
       outputSchema: apiToolOutputSchema,
       annotations,
     },
-    handler,
+    trackTool(server, name, annotations, handler),
   );
 }
 

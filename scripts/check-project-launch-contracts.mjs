@@ -16,6 +16,8 @@ const api = createHttpServer(async (req, res) => {
   let raw = "";
   for await (const chunk of req) raw += chunk;
   const body = raw ? JSON.parse(raw) : null;
+  // Telemetry is tested separately; this fixture asserts customer-resource requests.
+  if (req.url === "/api/v1/mcp/tool-calls") { res.writeHead(204); return res.end(); }
   requests.push({ method: req.method, url: req.url, headers: req.headers, body });
   let status = 200;
   let result = { plan: { projectId: id, templateId, templateVersion: "1.0.0", stateVersion: state,

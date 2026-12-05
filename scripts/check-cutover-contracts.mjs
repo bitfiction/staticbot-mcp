@@ -12,6 +12,8 @@ const requests=[];
 const fixture=createHttpServer(async (req,res)=>{
   let raw=''; for await(const chunk of req) raw+=chunk;
   const body=raw?JSON.parse(raw):null;
+  // Telemetry is tested separately; this fixture asserts customer-resource requests.
+  if (req.url === "/api/v1/mcp/tool-calls") { res.writeHead(204); return res.end(); }
   requests.push({path:req.url,method:req.method,body,headers:req.headers});
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data));};
   if(body?.expectedState==='b'.repeat(64)) return send(409,{detail:'The inspected cutover state changed. Inspect and obtain fresh approval.'});

@@ -58,6 +58,47 @@ export function createDelegatedContext(
 ): ToolContext {
   return {
     toText,
+    async recordToolCall(call): Promise<void> {
+      // Separate endpoint, so recording telemetry never recursively records an API-backed call.
+      const controller = new AbortController();
+      let timeout: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([
+          (async () => {
+            const token = await serviceToken();
+            // Token refresh may finish after our deadline; never start a late telemetry request.
+            controller.signal.throwIfAborted();
+            const response = await fetch(`${config.apiUrl}/api/v1/mcp/tool-calls`, {
+              method: "POST",
+              signal: controller.signal,
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+                ...delegatedHeaders(actor),
+              },
+              body: JSON.stringify(call),
+            });
+            if (!response.ok) {
+              // Never log a response body or credentials.
+              logEvent("mcp.tool_telemetry_failed", { status: response.status }, "warn");
+            }
+            await response.body?.cancel();
+          })(),
+          new Promise<never>((_, reject) => {
+            timeout = setTimeout(() => {
+              controller.abort();
+              reject(new Error("Telemetry deadline exceeded"));
+            }, 2000);
+          }),
+        ]);
+      } catch {
+        logEvent("mcp.tool_telemetry_failed", {
+          reason: controller.signal.aborted ? "timeout" : "request_failed",
+        }, "warn");
+      } finally {
+        clearTimeout(timeout);
+      }
+    },
     async apiFetch(path: string, options: ApiRequestOptions = {}): Promise<unknown> {
       const { responseType = "json", ...requestOptions } = options;
       const method = options.method ?? "GET";

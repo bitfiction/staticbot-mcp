@@ -13,7 +13,7 @@ This is the Claude counterpart of the ChatGPT package in `README.md` here. Nothi
 `plugins/staticbot/` is read by the ChatGPT builder or its submission check.
 
 State on 2026-12-05: neither listing has been submitted. Every tool now carries a title (unreleased).
-The OAuth client for the connector does not exist yet.
+The OAuth client for the connector is defined (control-center `57cea61`) but not yet applied to prod.
 
 ## Connector listing
 
@@ -48,13 +48,16 @@ custom connectors does not work for a listing. We also chose not to let Claude r
 registers a new client on every fresh connection, and the realm caps anonymous registration at 200
 clients (`max-clients`), which would also lock out Lovable's connector.
 
-To do (production change, needs the owner's approval):
+The client is defined, but not yet applied to prod:
 
-- Add a **confidential** client to `staticbot-control-center/docker/keycloak/shared/mcp/mcp-clients.json`
-  and apply it with `apply-mcp-clients.sh`. Settings: redirect URI exactly
-  `https://claude.ai/api/mcp/auth_callback`, PKCE S256, optional scopes `staticbot:read`,
-  `staticbot:write` and `offline_access`. The ChatGPT connect failed with `invalid_scope` until
-  `offline_access` was attached to its client.
+- `staticbot-claude-directory` is in `staticbot-control-center/docker/keycloak/shared/mcp/mcp-clients.json`
+  (control-center commit `57cea61`). It is confidential, uses redirect URI exactly
+  `https://claude.ai/api/mcp/auth_callback` and PKCE S256, has default scopes `staticbot:read` and
+  `staticbot:write`, and has optional scope `offline_access`. That last one matters: the ChatGPT connect
+  failed with `invalid_scope` until `offline_access` was attached to its client. Apply it to prod from
+  that folder, then verify:
+  `KC_ADMIN=… KC_ADMIN_PASSWORD=… ./apply-mcp-clients.sh prod apply staticbot-claude-directory` and
+  `… prod verify staticbot-claude-directory`. The apply prints the secret, and nowhere else shows it.
 - In the portal: Authentication requirement **Always required** → OAuth sign-in → **Anthropic-held
   client credentials**. Enter the client ID, choose **Anthropic holds a client secret** and enter the
   secret. The portal never shows the secret again. Later changes go through the listing's

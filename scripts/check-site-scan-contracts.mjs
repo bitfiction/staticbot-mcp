@@ -49,7 +49,7 @@ try {
       await client.connect(clientTransport);
       const { tools } = await client.listTools();
       assert.deepEqual(tools.find(t => t.name === "scan_website").annotations,
-        { readOnlyHint: false, destructiveHint: false, openWorldHint: true });
+        { title: "Scan website", readOnlyHint: false, destructiveHint: false, openWorldHint: true });
       assert.equal(tools.find(t => t.name === "get_website_scan").annotations.readOnlyHint, true);
       const firstRequest = requests.length;
       for (const [tool, args] of [["scan_website", { url: "" }], ["scan_website", { url: "x".repeat(2049) }],

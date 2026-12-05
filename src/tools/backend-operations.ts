@@ -19,7 +19,7 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
     "Controls currently apply only to Staticbot's migrated Base44 scheduler on Supabase Cloud. " +
     "Copy the returned environment id, projectRef, activated and tickActive before proposing an action. " +
     "Reading does not activate, deactivate, defer or attest verification. No SQL or credential values are returned.",
-    selector, { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    selector, { title: "Get backend workflows", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async args => apiToolResult(await apiFetch(backendPath(args)), toText));
 
   registerApiTool(server, "operate_backend_workflows",
@@ -34,7 +34,7 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
       action: z.enum(["ACTIVATE", "DEACTIVATE", "DEFER", "VERIFY"]),
       expectedActivated: z.boolean().nullable(), expectedTickActive: z.boolean().nullable(),
       confirmed: z.literal(true).describe("Explicit approval of the inspected backend, shared scope and action") },
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Run backend workflow action", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ connectedProjectId, migrationId, ...body }) => apiToolResult(await apiFetch(
       `${backendPath({ connectedProjectId, migrationId })}/workflows`, { method: "POST", body: JSON.stringify(body) }), toText));
 
@@ -42,7 +42,7 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
     "Inspect automatic feature-branch previews, hosting-plan eligibility and preview limits. The live branch has " +
     "a separate preview. Also inspect list_connected_project_previews for tracked branches and each build hint " +
     "before offering a branch build. Reading never changes settings or provisions a preview.",
-    { id: z.string().uuid() }, { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { id: z.string().uuid() }, { title: "Get feature branch preview settings", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/feature-branch-previews`), toText));
 
   registerApiTool(server, "set_feature_branch_preview_settings",
@@ -52,7 +52,7 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
     "Enabling requires an eligible hosting plan; disabling is available without upgrading. Never change billing " +
     "or switch this setting merely to bypass a refusal.",
     { id: z.string().uuid(), enabled: z.boolean(), confirmed: z.literal(true) },
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Set feature branch preview settings", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/feature-branch-previews`,
       { method: "PUT", body: JSON.stringify(body) }), toText));
 
@@ -65,7 +65,7 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
     "get_deployment. For the live branch use build_connected_project_preview.",
     { id: z.string().uuid(), branch: z.string().min(1), expectedCommitSha: z.string().min(1),
       expectedBuildHint: z.string().min(1), confirmed: z.literal(true) },
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Build feature branch preview", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/branches/preview`,
       { method: "POST", body: JSON.stringify(body) }), toText));
 
@@ -76,7 +76,7 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
     "commitSha and the loss of the previous plan approval before proposing update_migration_source. " +
     "Eligibility and feature-flag refusals remain refusals; never guess the commit or choose another version automatically.",
     { id: z.string().uuid(), templateId: z.string().uuid() },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+    { title: "Preview migration source update", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ id, templateId }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/source-update?templateId=${templateId}`), toText));
 
   registerApiTool(server, "update_migration_source",
@@ -88,7 +88,7 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
     "discovery report and obtain separate execution approval. Never bypass an execution lock or re-prepare after writes began.",
     { id: z.string().uuid(), templateId: z.string().uuid(), expectedCommitSha: z.string().regex(/^[0-9a-fA-F]{40}$/),
       confirmed: z.literal(true) },
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Update migration source", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/source-update`,
       { method: "POST", body: JSON.stringify(body) }), toText));
 
@@ -97,7 +97,7 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
     "and authentication eligibility, origin, worker status, errors and changed secret names only. " +
     "UPDATED means configuration readback passed, not that login, password reset or magic links were tested. " +
     "Reading does not change hosting, DNS, authentication or secret values.",
-    { id: z.string().uuid() }, { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { id: z.string().uuid() }, { title: "Get external auth domain", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/hosting/auth-domain`), toText));
 
   registerApiTool(server, "set_external_auth_domain",
@@ -110,7 +110,7 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
     "On changed-target 409 inspect and ask again; never bypass concurrent-operation guards or request secret values.",
     { id: z.string().uuid(), hostname: z.string().trim().min(1).max(263),
       expectedTargetSupabaseUrl: z.string().url(), confirmed: z.literal(true) },
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Set external auth domain", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/hosting/auth-domain`,
       { method: "POST", body: JSON.stringify(body) }), toText));
 }

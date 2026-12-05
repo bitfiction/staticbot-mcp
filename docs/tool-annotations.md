@@ -1,9 +1,14 @@
 # Tool annotations
 
-Every tool declares `readOnlyHint`, `destructiveHint` and `openWorldHint`. OpenAI's plugin review
-requires all three, and a client uses them to decide how much confirmation a call needs.
+Every tool declares a `title`, `readOnlyHint`, `destructiveHint` and `openWorldHint`. OpenAI's plugin
+review requires the three hints as explicit booleans; Claude's connector directory requires a title plus
+`readOnlyHint` or `destructiveHint`. A client uses the hints to decide how much confirmation a call needs.
+`registerApiTool` takes all four as `StaticbotToolAnnotations`, so a tool without them does not compile,
+and it publishes the title both as the descriptor's top-level `title` and inside `annotations`. Titles
+are short sentence-case labels derived from the tool name ("Roll back website"); the smoke test fails
+on a missing, duplicated or mismatched title.
 
-66 tools: **35 read-only**, **14 destructive**, **22 that can change public or external state**.
+139 tools: **67 read-only**, **39 destructive**, **56 that can change public or external state**.
 (Counts are measured from the built server, not maintained by hand — see "Keeping this honest" below.)
 
 ## How each is decided

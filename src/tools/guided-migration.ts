@@ -31,10 +31,11 @@ export function registerGuidedMigrationTool(server: McpServer): void {
   server.registerTool(
     "get_guided_migration_workflow",
     {
+      title: "Get guided migration workflow",
       description: "Read the Staticbot guided migration workflow for a Lovable or Base44 rehearsal, preview, resume, or live cutover plan. Use it when the user pastes the website's migration prompt, including in ChatGPT and Claude. This call returns instructions and makes no changes.",
       inputSchema: {},
       outputSchema: apiToolOutputSchema,
-      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+      annotations: { title: "Get guided migration workflow", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
     trackTool(server, "get_guided_migration_workflow", { readOnlyHint: true },
       async () => apiToolResult(workflow, String)),

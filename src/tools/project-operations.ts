@@ -13,7 +13,7 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
       "STALE or REBUILD_REQUIRED means earlier results do not verify the current preview. " +
       "Current failures also appear in list_pending_actions. Use recheck_connected_project_preview for a fresh passive check.",
     { id: z.string().uuid() },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get connected project preview verification", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/preview-verification`), toText),
   );
   registerApiTool(server,
@@ -24,7 +24,7 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
       "poll get_connected_project_preview_verification. Requires project development permission.",
     { id: z.string().uuid(), expectedDeploymentId: z.string().uuid(),
       expectedBuildKey: z.string().regex(/^[a-f0-9]{64}$/), expectedSettingsKey: z.string().regex(/^[a-f0-9]{64}$/) },
-    { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    { title: "Recheck connected project preview", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     async ({ id, expectedDeploymentId, expectedBuildKey, expectedSettingsKey }) => apiToolResult(
       await apiFetch(`/api/v1/connected-projects/${id}/preview-verification`, {
         method: "POST", body: JSON.stringify({ expectedDeploymentId, expectedBuildKey, expectedSettingsKey }),
@@ -39,7 +39,7 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
       "Permission flags are role permissions; feature flags and current workflow state can still block an action. " +
       "Reading does not fetch Git or change a repository, webhook or deployment. Contains no webhook secret.",
     { id: z.string().uuid().describe("Connected project ID") },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get connected project operations", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/operations`), toText),
   );
 
@@ -49,7 +49,7 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
       "when, and from/to branch (oldStatus/newStatus), migration backend link changes, and Sync to Live runs. " +
       "Use it to answer \"when and how did this project start deploying branch X?\". Read-only.",
     { id: z.string().uuid().describe("Connected project ID") },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get connected project audit", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/audit`), toText),
   );
 
@@ -60,7 +60,7 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
       "existing preview. A queued response is not success; monitor list_connected_project_previews " +
       "and get_deployment. This does not itself approve or promote production.",
     { id: z.string().uuid(), confirmed: z.literal(true).describe("True only after explicit approval of this preview build") },
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Build connected project preview", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ id, confirmed }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/build-preview`, {
       method: "POST", body: JSON.stringify({ confirmed }),
     }), toText),
@@ -77,7 +77,7 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
       migrationId: z.string().uuid().describe("Completed migration of this project's app"),
       confirmed: z.literal(true).describe("True only after approval of the named backend switch"),
     },
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+    { title: "Switch connected project migration backend", readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     async ({ id, migrationId }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/migration-backend`, {
       method: "POST", body: JSON.stringify({ migrationId }),
     }), toText),
@@ -113,7 +113,7 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
       "approval; never substitute new targets automatically. A branch switch can succeed while " +
       "redeployment fails: report the returned message and redeployed flag accurately.",
     liveBranchInput,
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Switch connected project live branch", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/live-branch`, {
       method: "POST", body: JSON.stringify(body),
     }), toText),
@@ -130,7 +130,7 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
       "explicit approval before confirmed=true. Forward both branch names verbatim; on a 409 inspect again. Report " +
       "the returned message and redeployed flag accurately. Recorded in get_connected_project_audit.",
     branchInput,
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Switch connected project back to mirror", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/live-branch/mirror`, {
       method: "POST", body: JSON.stringify(body),
     }), toText),
@@ -145,16 +145,16 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
       "A 202 may return an already-running runId: monitor get_sync_run/get_sync_run_jobs rather than " +
       "queueing another action or claiming the merge or deployment finished.",
     branchInput,
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Sync connected project to live", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/sync-to-live`, {
       method: "POST", body: JSON.stringify(body),
     }), toText),
   );
 
-  for (const [name, endpoint, consequence, destructive] of [
-    ["setup_connected_project_webhook", "setup-webhook", "Register the repository's GitHub webhook so pushes can trigger sync and preview builds.", false],
-    ["reset_connected_project_webhook", "reset-webhook", "Replace the repository's GitHub webhook and rotate its internal secret; this affects push-triggered automation.", true],
-    ["disable_connected_project_webhook", "disable-webhook", "Clear the repository's webhook configuration and request upstream deletion; pushes stop triggering its Staticbot automation.", true],
+  for (const [name, title, endpoint, consequence, destructive] of [
+    ["setup_connected_project_webhook", "Set up connected project webhook", "setup-webhook", "Register the repository's GitHub webhook so pushes can trigger sync and preview builds.", false],
+    ["reset_connected_project_webhook", "Reset connected project webhook", "reset-webhook", "Replace the repository's GitHub webhook and rotate its internal secret; this affects push-triggered automation.", true],
+    ["disable_connected_project_webhook", "Disable connected project webhook", "disable-webhook", "Clear the repository's webhook configuration and request upstream deletion; pushes stop triggering its Staticbot automation.", true],
   ] as const) {
     registerApiTool(server, name,
       consequence + " First inspect get_connected_project_operations and show every affected project " +
@@ -166,7 +166,7 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
       "GitHub removed the previous hook. Preserve that limitation and the returned message.",
       { id: z.string().uuid(), confirmed: z.literal(true).describe("Explicit approval of the inspected shared webhook scope"),
         expectedRepositoryConfigId: z.string().uuid().describe("Exact webhook.repositoryConfigId returned by project operations") },
-      { readOnlyHint: false, destructiveHint: destructive, openWorldHint: true },
+      { title, readOnlyHint: false, destructiveHint: destructive, openWorldHint: true },
       async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/${endpoint}`, {
         method: "POST", body: JSON.stringify(body),
       }), toText),

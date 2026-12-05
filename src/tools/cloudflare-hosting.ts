@@ -47,7 +47,7 @@ export function registerCloudflareHostingTools(
           "stack's current hosting choice and hostname, suitable as the default selection.",
       ),
     },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "List Cloudflare hosting targets", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ stackId }) => {
       const qs = stackId ? `?stackId=${encodeURIComponent(stackId)}` : "";
       const data = await apiFetch(`/api/v1/cloudflare/hosting-targets${qs}`);
@@ -81,7 +81,7 @@ export function registerCloudflareHostingTools(
           "customer account (apex is supported); ignored for the managed choice.",
       ),
     },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Check Cloudflare hosting preflight", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ choice, hostname }) => {
       const data = await apiFetch("/api/v1/cloudflare/hosting-preflight", {
         method: "POST",

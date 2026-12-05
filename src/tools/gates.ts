@@ -21,7 +21,7 @@ registerApiTool(server,
     migrationId: z.string().uuid().describe("Migration ID"),
     mode: z.enum(["light", "full"]).optional().describe("Preview mode (default: light)"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Create migration preview", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ migrationId, mode }) => {
     const data = await apiFetch(`/api/v1/migrations/${migrationId}/preview?mode=${mode ?? "light"}`, {
       method: "POST",
@@ -63,7 +63,7 @@ registerApiTool(server,
     jobId: z.string().uuid().describe("The MANUAL_REVIEW_SCHEMA_GAP job ID"),
     action: z.enum(["reprepare", "abort"]).describe("Resolution action"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+  { title: "Resolve schema gap", readOnlyHint: false, destructiveHint: true, openWorldHint: false },
   async ({ migrationId, jobId, action }) => {
     const data = await apiFetch(`/api/v1/migrations/${migrationId}/jobs/${jobId}/resolve-schema-gap`, {
       method: "POST",

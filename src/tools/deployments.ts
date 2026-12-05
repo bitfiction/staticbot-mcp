@@ -18,7 +18,7 @@ registerApiTool(server,
   {
     stackId: z.string().uuid().optional().describe("Filter deployments by stack ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List deployments", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ stackId }) => {
     const qs = stackId ? `?stackId=${encodeURIComponent(stackId)}` : "";
     const data = await apiFetch(`/api/v1/deployments${qs}`);
@@ -46,7 +46,7 @@ registerApiTool(server,
       "Optional. The hostname the app will serve, e.g. 'example.com' or 'app.example.com'. Required together with a customer cloudflareChoice, and one of the hostnames that account's zones cover. Apex is supported."
     ),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  { title: "Create deployment", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   async ({ stackId, deploymentType, targetAccountId, cloudflareChoice, cloudflareHostname }) => {
     const body: Record<string, unknown> = { stackId, deploymentType: deploymentType ?? "APPLY" };
     // An AWS account value is an ownership decision, not a hint. Forward it only when the caller
@@ -77,7 +77,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Deployment ID"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Start deployment", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/deployments/${id}/start`, { method: "POST" });
     return apiToolResult(data, toText);
@@ -137,7 +137,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Deployment ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get deployment", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/deployments/${id}`);
     return apiToolResult(data, toText);

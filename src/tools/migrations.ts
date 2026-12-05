@@ -19,7 +19,7 @@ registerApiTool(server,
   {
     status: z.enum(["PENDING", "IN_PROGRESS", "PAUSED_FOR_APPROVAL", "PAUSED_FOR_USER_ACTION", "PAUSED_BY_USER", "COMPLETED", "COMPLETED_WITH_ERRORS", "FAILED", "ARCHIVED"]).optional().describe("Filter by migration status"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List migrations", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ status }) => {
     const qs = status ? `?status=${encodeURIComponent(status)}` : "";
     const data = await apiFetch(`/api/v1/migrations${qs}`);
@@ -38,7 +38,7 @@ registerApiTool(server,
   "All existing detailed tools remain available. Never infer a gate choice or approval from this summary. " +
   "If overview.migration.executionCompatibility.locked is true, stop migration mutations; overview.preview has an independent lifecycle.",
   { id: z.string().uuid().describe("Migration ID") },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration overview", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/overview`), toText),
 );
 
@@ -60,7 +60,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Migration ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/migrations/${id}`);
     return apiToolResult(data, toText);
@@ -74,7 +74,7 @@ registerApiTool(server,
   "restore_migration_source_snapshot. An ineligible result must remain a refusal; do not choose another commit, " +
   "change version pins or bypass an execution lock. Reading never verifies Git, restores, resumes or retries work.",
   { id: z.string().uuid().describe("Migration ID") },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration source recovery", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/source-recovery`), toText),
 );
 
@@ -91,7 +91,7 @@ registerApiTool(server,
     revisionId: z.string().uuid().describe("Exact approved revisionId from get_migration_source_recovery"),
     commitSha: z.string().regex(/^[0-9a-fA-F]{40}$/).describe("Exact 40-character commitSha from get_migration_source_recovery"),
     confirmed: z.literal(true).describe("Explicit user approval of the displayed original revision and commit") },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Restore migration source snapshot", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ id, revisionId, commitSha }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/source-recovery`, {
     method: "POST", body: JSON.stringify({ revisionId, commitSha }),
   }), toText),
@@ -104,7 +104,7 @@ registerApiTool(server,
   "migration-linked scan rather than a standalone website check. Returns the customer summary " +
   "without raw scripts, extracted credentials or contact history. Does not start target migration writes.",
   { id: z.string().uuid().describe("Migration ID") },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration live site", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/live-site`), toText),
 );
 
@@ -116,7 +116,7 @@ registerApiTool(server,
   "limits and does not approve a discovery plan, start migration writes or change the scanned site. " +
   "Use URLs without embedded credentials or access tokens.",
   { id: z.string().uuid(), url: z.string().trim().min(1).max(2048).describe("Public live-app URL supplied by the user") },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Set migration live site", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ id, url }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/live-site`, {
     method: "PUT", body: JSON.stringify({ url }),
   }), toText),
@@ -129,7 +129,7 @@ registerApiTool(server,
   "means missing evidence, never a successful match. Reading does not perform a fresh Git probe " +
   "or modify a branch; do not present retained evidence as a new live verification.",
   { id: z.string().uuid().describe("Migration ID") },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration live commit check", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/live-commit-check`), toText),
 );
 
@@ -141,7 +141,7 @@ registerApiTool(server,
   "never as passes. Reading does not create a preview, start a scan, approve or resume work. " +
   "Available even when migration execution is locked.",
   { id: z.string().uuid().describe("Migration ID") },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration preview evidence", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/preview-evidence`), toText),
 );
 
@@ -149,7 +149,7 @@ registerApiTool(server,
   "get_migration_discovery_report",
   "Prepare the migration’s discovery report and save a proposed revision when the plan is ready and has changed. Present its revisionId, source coverage (including unknown or partial areas), findings, proposed work and approvalBlockers. Starting migration execution requires separate approval. Send the exact reviewed revisionId as approvedRevisionId to confirm_migration only after explicit approval. A stale-plan 409 needs a fresh report and a new approval; never approve a changed revision automatically. Inspect sourceInspection.supported/available/inProgress/reason: optional inspect_migration_source requires separate explicit authorization to commit and deploy a source helper before approval. Read the refreshed report after inspection. Use list_migration_discovery_revisions and get_migration_discovery_revision for retained reports, and get_migration_handoff_report for the Markdown checklist and remediation prompts. Approved reports are historical and read-only; legacy baselines do not establish customer approval.",
   { id: z.string().uuid().describe("Migration ID") },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration discovery report", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   async ({ id }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/discovery-report`), toText),
 );
 
@@ -160,7 +160,7 @@ registerApiTool(server,
     id: z.string().uuid().describe("Migration ID"),
     authorizeHelperDeployment: z.literal(true).describe("Required explicit customer authorization to commit and deploy the inspection helper in the source account"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Inspect migration source", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ id, authorizeHelperDeployment }) => {
     await apiFetch(`/api/v1/migrations/${id}/source-inspection`, {
       method: "POST", body: JSON.stringify({ authorizeHelperDeployment }),
@@ -177,7 +177,7 @@ registerApiTool(server,
     beforeRevision: z.number().int().positive().optional().describe("Exclusive revision-number cursor"),
     limit: z.number().int().min(1).max(100).optional().describe("Page size, default 25, maximum 100"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List migration discovery revisions", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id, beforeRevision, limit }) => {
     const query = new URLSearchParams();
     if (beforeRevision !== undefined) query.set("beforeRevision", String(beforeRevision));
@@ -194,7 +194,7 @@ registerApiTool(server,
     id: z.string().uuid().describe("Migration ID"),
     revisionId: z.string().uuid().describe("Retained discovery revision ID from list_migration_discovery_revisions"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration discovery revision", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id, revisionId }) => apiToolResult(
     await apiFetch(`/api/v1/migrations/${id}/discovery-report/revisions/${revisionId}`), toText),
 );
@@ -206,7 +206,7 @@ registerApiTool(server,
     id: z.string().uuid().describe("Migration ID"),
     revisionId: z.string().uuid().optional().describe("Optional retained discovery revision ID; execution evidence remains current"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration handoff report", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id, revisionId }) => {
     const suffix = revisionId ? `?revisionId=${encodeURIComponent(revisionId)}` : "";
     const report = await apiFetch(`/api/v1/migrations/${id}/handoff-report${suffix}`, {
@@ -221,7 +221,7 @@ registerApiTool(server,
   "get_migration_execution_revisions",
   "Read retained, sanitized migration execution revisions. A discovery proposal or legacy baseline is not proof of approval; get_migration_discovery_report identifies the approved report. Opaque code, SQL and credentials are withheld. Reading never starts work or activates a replacement plan.",
   { id: z.string().uuid().describe("Migration ID") },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration execution revisions", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => apiToolResult(await apiFetch(`/api/v1/migrations/${id}/execution-revisions`), toText),
 );
 
@@ -234,7 +234,7 @@ registerApiTool(server,
     beforeVersion: z.number().int().positive().optional().describe("Exclusive payload-version cursor"),
     limit: z.number().int().min(1).max(100).optional().describe("Page size, default 25, maximum 100"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration job history", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id, jobId, beforeVersion, limit }) => {
     const query = new URLSearchParams();
     if (beforeVersion !== undefined) query.set("beforeVersion", String(beforeVersion));
@@ -253,7 +253,7 @@ registerApiTool(server,
     gateSelection: z.string().optional().describe("For USE_OFFICIAL_EXPORT only: a path from preFlightGate.exportFiles. Omit to restore the newest detected export."),
     approvedRevisionId: z.string().uuid().optional().describe("Exact revisionId explicitly reviewed and approved from get_migration_discovery_report. Required for initial execution; omit for a strategy choice or already approved, execution-compatible resume."),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Confirm migration", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ id, gateChoice, gateSelection, approvedRevisionId }) => {
     const body = {
       ...(gateChoice ? { gateChoice } : {}),
@@ -304,7 +304,7 @@ registerApiTool(server,
       .describe("Exact enabled re-check action ID from get_migration.preFlightGate.actions"),
     confirmed: z.literal(true).optional().describe("Required for RECHECK_SQL_SYNTAX after explicit approval to adopt the newest source commit and replace the prepared plan"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Recheck migration gate", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ id, action, confirmed }) => {
     if (action === "RECHECK_SQL_SYNTAX" && !confirmed) {
       throw new Error("RECHECK_SQL_SYNTAX requires explicit approval to re-prepare from the newest source commit; pass confirmed=true only after approval.");
@@ -333,7 +333,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Migration ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get clean target plan", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/migrations/${id}/clean-target-plan`);
     return apiToolResult(data, toText);
@@ -350,7 +350,7 @@ registerApiTool(server,
     scope: z.enum(["DATABASE", "STORAGE", "PROJECT"]).describe("Exact destructive scope explicitly approved by the user"),
     confirmProjectRef: z.string().min(1).describe("Exact targetConflictReport.confirmationProjectRef repeated after explicit user confirmation"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Clean migration target", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ id, scope, confirmProjectRef }) => {
     const data = await apiFetch(`/api/v1/migrations/${id}/clean-target`, {
       method: "POST",
@@ -366,7 +366,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Migration ID"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Resume migration", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/migrations/${id}/resume`, { method: "POST" });
     return apiToolResult(data, toText);
@@ -379,7 +379,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Migration ID"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  { title: "Pause migration", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/migrations/${id}/pause`, { method: "POST" });
     return apiToolResult(data, toText);
@@ -397,7 +397,7 @@ registerApiTool(server,
     id: z.string().uuid().describe("Migration ID"),
     gatingLevel: z.enum(["STREAMLINED", "GUARDED"]).describe("The level the user asked for"),
   },
-  { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  { title: "Set migration gating level", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   async ({ id, gatingLevel }) => {
     const data = await apiFetch(`/api/v1/migrations/${id}/gating-level`, {
       method: "PUT",
@@ -414,7 +414,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Migration ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration jobs", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/migrations/${id}/jobs`);
     return apiToolResult(data, toText);
@@ -434,7 +434,7 @@ registerApiTool(server,
     migrationId: z.string().uuid().optional().describe("Migration ID. Ignored when connectedProjectId is given."),
     stackId: z.string().uuid().optional().describe("Stack ID, for a stack that deploys a migrated app. Ignored when connectedProjectId or migrationId is given."),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get app secrets", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ connectedProjectId, migrationId, stackId }) => {
     if (!connectedProjectId && !migrationId && !stackId) {
       throw new Error("Pass connectedProjectId, migrationId, or stackId for a stack that deploys a migrated app.");
@@ -459,7 +459,7 @@ registerApiTool(server,
     migrationId: z.string().uuid().optional().describe("Migration ID. Ignored when connectedProjectId is given."),
     connectorId: z.string().min(1).describe("connectors[].connectorId from get_app_secrets"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Test connection credentials", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ connectedProjectId, migrationId, connectorId }) => {
     if (!connectedProjectId && !migrationId) throw new Error("Pass connectedProjectId or migrationId.");
     const path = `secrets/connections/${encodeURIComponent(connectorId)}/check`;
@@ -476,7 +476,7 @@ registerApiTool(server,
   {
     jobId: z.string().uuid().describe("Migration job ID (from get_migration_jobs)"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Retry migration job", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ jobId }) => {
     const data = await apiFetch(`/api/v1/migrations/jobs/${jobId}/retry`, { method: "POST" });
     return apiToolResult(data, toText);
@@ -495,7 +495,7 @@ registerApiTool(server,
     jobId: z.string().uuid().describe("Migration job ID (from get_migration_jobs)"),
     acknowledged: z.boolean().optional().describe("Required for jobs with a non-null skipGuard. Only set true after the user has been shown the consequence and has explicitly agreed."),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Skip migration job", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ jobId, acknowledged }) => {
     const data = await apiFetch(`/api/v1/migrations/jobs/${jobId}/skip`, {
       method: "POST",
@@ -511,7 +511,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Migration ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get migration deployments", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/migrations/${id}/deployments`);
     return apiToolResult(data, toText);
@@ -561,7 +561,7 @@ registerApiTool(server,
       includeStorageFiles: z.boolean().optional().describe("Include Base44 storage files. Defaults to false."),
     }).optional().describe("Optional self-hosted package build options for BASE44_NATIVE migrations."),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Create migration", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async (params) => {
     const sourceType = params.sourceType ?? "LOVABLE_SUPABASE";
 
@@ -635,7 +635,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Migration ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Download migration package", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/migrations/${id}/download-package`);
     return apiToolResult(data, toText);
@@ -671,7 +671,7 @@ registerApiTool(server,
     accessDefault: z.enum(["PUBLIC_READ", "SIGNED_IN", "OWNER_ONLY", "LOCKED"]).optional().describe("MANUAL_REVIEW_DATA_ACCESS only: the user's choice for every listed entity."),
     accessOverrides: z.record(z.enum(["PUBLIC_READ", "SIGNED_IN", "OWNER_ONLY", "LOCKED"])).optional().describe("MANUAL_REVIEW_DATA_ACCESS only: {EntityName: option} for entities the user wants different from accessDefault. Only entities listed in the job's inputData.entities are accepted."),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Complete migration job", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ jobId, functionUrl, approvedSql, accessDefault, accessOverrides }) => {
     const body: Record<string, unknown> = {};
     if (functionUrl) body.functionUrl = functionUrl;
@@ -703,7 +703,7 @@ registerApiTool(server,
     jobId: z.string().uuid().describe("The MANUAL_CHOOSE_DATA_IMPORT_METHOD job ID"),
     method: z.enum(["automated", "manual"]).describe("Import method"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Choose data import method", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ migrationId, jobId, method }) => {
     const data = await apiFetch(`/api/v1/migrations/${migrationId}/jobs/${jobId}/choose-method`, {
       method: "POST",
@@ -734,7 +734,7 @@ registerApiTool(server,
     method: z.enum(["auto", "skip"]).describe("Switchover method"),
     choice: z.string().optional().describe("Switchover strategy: 'switch-fully-to-supabase' | 'source-preview-supabase-prod' | 'source-primary-supabase-backup' | 'handle-myself' (or the deprecated `lovable-*` aliases for backward compat)"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Choose backend switchover", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ migrationId, jobId, method, choice }) => {
     const data = await apiFetch(`/api/v1/migrations/${migrationId}/jobs/${jobId}/choose-backend-switchover`, {
       method: "POST",
@@ -758,7 +758,7 @@ registerApiTool(server,
     method: z.enum(["continuous-sync", "staticbot", "skip"]).describe("Deploy method"),
     choice: z.string().optional().describe("Deploy strategy"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Choose frontend deploy", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ migrationId, jobId, method, choice }) => {
     const data = await apiFetch(`/api/v1/migrations/${migrationId}/jobs/${jobId}/choose-frontend-deploy`, {
       method: "POST",
@@ -782,7 +782,7 @@ registerApiTool(server,
     jobId: z.string().uuid().describe("The MANUAL_SYNC_LOVABLE or MANUAL_SYNC_BASE44 job ID"),
     functionUrl: z.string().describe("Edge function URL to validate"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Validate export function URL", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ jobId, functionUrl }) => {
     const data = await apiFetch(`/api/v1/migrations/jobs/${jobId}/validate-function`, {
       method: "POST",
@@ -802,7 +802,7 @@ registerApiTool(server,
   "account in one call and reports which account each repository is hosted in. Use this tool for the " +
   "supabase/base44 instance IDs, and to check whether any source-control account is connected at all.",
   {},
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List integration instances", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async () => {
     const data = await apiFetch("/api/v1/migrations/integrations/instances");
     return apiToolResult(data, toText);
@@ -834,7 +834,7 @@ registerApiTool(server,
   {
     integrationInstanceId: z.string().uuid().optional().describe("Optional: restrict the listing to ONE connected account (from list_integration_instances or a previous sources[] entry). Omit to list every connected account, which is almost always what you want."),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List source repositories", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ integrationInstanceId }) => {
     const data = await apiFetch(integrationInstanceId
       ? `/api/v1/integrations/instances/${integrationInstanceId}/repositories`
@@ -855,7 +855,7 @@ registerApiTool(server,
   {
     githubIntegrationInstanceId: z.string().uuid().describe("GitHub integration instance ID (from list_integration_instances)"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List GitHub repositories (deprecated)", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ githubIntegrationInstanceId }) => {
     const data = await apiFetch(
       `/api/v1/migrations/integrations/instances/${githubIntegrationInstanceId}/github-repositories`
@@ -874,7 +874,7 @@ registerApiTool(server,
   {
     supabaseIntegrationInstanceId: z.string().uuid().describe("Supabase integration instance ID (from list_integration_instances)"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List Supabase projects", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ supabaseIntegrationInstanceId }) => {
     const data = await apiFetch(
       `/api/v1/migrations/integrations/instances/${supabaseIntegrationInstanceId}/supabase-projects`
@@ -892,7 +892,7 @@ registerApiTool(server,
   {
     supabaseIntegrationInstanceId: z.string().uuid().describe("Supabase integration instance ID (from list_integration_instances)"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List Supabase organizations", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ supabaseIntegrationInstanceId }) => {
     const data = await apiFetch(
       `/api/v1/migrations/integrations/instances/${supabaseIntegrationInstanceId}/supabase-organizations`
@@ -909,7 +909,7 @@ registerApiTool(server,
   {
     supabaseIntegrationInstanceId: z.string().uuid().describe("Supabase integration instance ID (from list_integration_instances)"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List Supabase regions", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ supabaseIntegrationInstanceId }) => {
     const data = await apiFetch(
       `/api/v1/migrations/integrations/instances/${supabaseIntegrationInstanceId}/supabase-regions`
@@ -933,7 +933,7 @@ registerApiTool(server,
     organizationId: z.string().min(1).describe("Exact Supabase organization id selected from list_supabase_organizations"),
     region: z.string().min(1).describe("Exact region id selected from list_supabase_regions"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Create Supabase project", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ supabaseIntegrationInstanceId, name, organizationId, region }) => {
     const data = await apiFetch(
       `/api/v1/migrations/integrations/instances/${supabaseIntegrationInstanceId}/supabase-projects`,
@@ -956,7 +956,7 @@ registerApiTool(server,
     supabaseIntegrationInstanceId: z.string().uuid().describe("Supabase integration instance ID (from list_integration_instances)"),
     projectRef: z.string().min(1).describe("Supabase project reference returned as create_supabase_project.id"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get Supabase project status", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ supabaseIntegrationInstanceId, projectRef }) => {
     const data = await apiFetch(
       `/api/v1/migrations/integrations/instances/${supabaseIntegrationInstanceId}/supabase-projects/${encodeURIComponent(projectRef)}/status`
@@ -978,7 +978,7 @@ registerApiTool(server,
     base44IntegrationInstanceId: z.string().uuid().describe("Base44 integration instance ID (from list_integration_instances, type='base44')"),
     templateId: z.string().uuid().optional().describe("Template the migration will use (from list_templates or create_template). Returns suggestedAppId for the app that belongs to its repository."),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List Base44 apps", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ base44IntegrationInstanceId, templateId }) => {
     const query = templateId ? `?templateId=${encodeURIComponent(templateId)}` : "";
     const data = await apiFetch(`/api/v1/base44/instances/${base44IntegrationInstanceId}/apps${query}`);

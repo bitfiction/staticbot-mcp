@@ -27,7 +27,7 @@ registerApiTool(server,
       "OWNED (default) lists customer-owned templates. BUILT_IN lists Staticbot's catalog. ALL lists both. Choose BUILT_IN or ALL only for an explicit request.",
     ),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List templates", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ scope = "OWNED" }) => {
     const data = await apiFetch(`/api/v1/templates?scope=${scope}`);
     return apiToolResult(data, toText);
@@ -40,7 +40,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Template ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get template", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/templates/${id}`);
     return apiToolResult(data, toText);
@@ -69,7 +69,7 @@ registerApiTool(server,
     repoPath: z.string().optional().describe("Folder within the repository to scan and deploy, such as repo or apps/web. Omit for the repository root."),
     sourceControlIntegrationInstanceId: z.string().uuid().optional().describe("The repository's integrationInstanceId from list_source_repositories — the account it is hosted in. Pass it whenever the repo came from discovery: with several accounts connected on one provider, only that account's token can read it."),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Create template", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ repoLink, name, repoPath, sourceControlIntegrationInstanceId }) => {
     const body: Record<string, string> = { repoLink };
     if (name) body.name = name;

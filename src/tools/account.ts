@@ -38,7 +38,7 @@ export function registerAccountTools(
       "more connection' apart from 'Staticbot cannot do this', and `blockedReason` is written to be " +
       "shown to the user verbatim. Contains no secrets.",
     {},
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get account status", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async () => {
       const data = await apiFetch("/api/v1/me");
       return apiToolResult(data, toText);

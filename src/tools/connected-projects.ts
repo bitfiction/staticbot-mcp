@@ -18,7 +18,7 @@ registerApiTool(server,
   {
     syncMode: z.enum(["AUTOMATIC", "MANUAL", "PAUSED", "ARCHIVED"]).optional().describe("Filter by sync mode"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List connected projects", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ syncMode }) => {
     const qs = syncMode ? `?syncMode=${encodeURIComponent(syncMode)}` : "";
     const data = await apiFetch(`/api/v1/connected-projects${qs}`);
@@ -32,7 +32,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Connected project ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get connected project", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${id}`);
     return apiToolResult(data, toText);
@@ -45,7 +45,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Connected project ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List connected project previews", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${id}/branches`);
     return apiToolResult(data, toText);
@@ -61,7 +61,7 @@ registerApiTool(server,
     redeployAllFunctions: z.boolean().optional().describe("Explicitly requested full Base44 function redeploy, including unchanged functions"),
     confirmed: z.literal(true).optional().describe("Required when redeployAllFunctions=true, after explicit approval"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Trigger sync", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ id, commitSha, redeployAllFunctions, confirmed }) => {
     if (redeployAllFunctions && !confirmed) throw new Error("Full function redeployment requires explicit approval and confirmed=true");
     const body = { ...(commitSha ? { commitSha } : {}),
@@ -81,7 +81,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Connected project ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List sync runs", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${id}/sync-runs`);
     return apiToolResult(data, toText);
@@ -95,7 +95,7 @@ registerApiTool(server,
     projectId: z.string().uuid().describe("Connected project ID"),
     runId: z.string().uuid().describe("Sync run ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get sync run", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ projectId, runId }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${projectId}/sync-runs/${runId}`);
     return apiToolResult(data, toText);
@@ -109,7 +109,7 @@ registerApiTool(server,
     projectId: z.string().uuid().describe("Connected project ID"),
     runId: z.string().uuid().describe("Sync run ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get sync run jobs", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ projectId, runId }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${projectId}/sync-runs/${runId}/jobs`);
     return apiToolResult(data, toText);
@@ -123,7 +123,7 @@ registerApiTool(server,
     projectId: z.string().uuid().describe("Connected project ID"),
     runId: z.string().uuid().describe("Paused sync run ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get sync merge conflict", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ projectId, runId }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${projectId}/sync-runs/${runId}/conflicts`);
     return apiToolResult(data, toText);
@@ -138,7 +138,7 @@ registerApiTool(server,
     runId: z.string().uuid().describe("Paused sync run ID"),
     confirmed: z.literal(true).describe("Explicit approval of this action and resuming the sync; the AI action also costs one credit on success"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Resolve sync merge with AI", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ projectId, runId }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${projectId}/sync-runs/${runId}/conflicts/resolve-ai`, { method: "POST" });
     return apiToolResult(data, toText);
@@ -153,7 +153,7 @@ registerApiTool(server,
     runId: z.string().uuid().describe("Paused sync run ID"),
     confirmed: z.literal(true).describe("Explicit approval of checking the external fix and resuming the sync; this action is free"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Recheck sync merge conflict", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ projectId, runId }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${projectId}/sync-runs/${runId}/conflicts/recheck`, { method: "POST" });
     return apiToolResult(data, toText);
@@ -171,7 +171,7 @@ registerApiTool(server,
     skipDestructive: z.boolean().optional().describe("If true, skip destructive migrations instead of applying them"),
     acknowledged: z.boolean().optional().describe("Required with skipDestructive. Only set true after the user has been shown that the skip is permanent and has explicitly agreed."),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Confirm sync run", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ projectId, runId, skipDestructive, acknowledged }) => {
     const body: Record<string, boolean> = {};
     if (skipDestructive !== undefined) body.skipDestructive = skipDestructive;
@@ -192,7 +192,7 @@ registerApiTool(server,
     projectId: z.string().uuid().describe("Connected project ID"),
     runId: z.string().uuid().describe("Failed sync run ID"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Retry sync run", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ projectId, runId }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${projectId}/sync-runs/${runId}/retry`, {
       method: "POST",
@@ -215,7 +215,7 @@ registerApiTool(server,
   // openWorldHint: true — skipping does not just annotate Staticbot's own state. The run returns to
   // IN_PROGRESS, so its remaining jobs go on to apply SQL to the customer's Supabase and redeploy
   // their frontend. Same reach as retry_sync_run and confirm_sync_run.
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Skip sync run", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ projectId, runId, acknowledged }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${projectId}/sync-runs/${runId}/skip`, {
       method: "POST",
@@ -232,7 +232,7 @@ registerApiTool(server,
   {
     projectId: z.string().uuid().describe("Connected project ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get sync schema gaps", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ projectId }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${projectId}/schema-gaps`);
     return apiToolResult(data, toText);
@@ -247,7 +247,7 @@ registerApiTool(server,
     id: z.string().uuid().describe("Connected project ID"),
     syncMode: z.enum(["AUTOMATIC", "MANUAL", "PAUSED", "ARCHIVED"]).describe("New continuous-sync mode"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  { title: "Set connected project sync mode", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   async ({ id, syncMode }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${id}/sync-mode`, {
       method: "PATCH",
@@ -272,7 +272,7 @@ registerApiTool(server,
     resumeWaitingRun: z.boolean().optional()
       .describe("Approve and resume the run waiting for review now. Requires the user's explicit confirmation."),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Set connected project sync approvals", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ id, frontendApprovalLevel, backendApprovalLevel, resumeWaitingRun, expectedRunId }) => {
     if (resumeWaitingRun && !expectedRunId) throw new Error("expectedRunId is required to resume the reviewed sync run");
     const data = await apiFetch(`/api/v1/connected-projects/${id}/sync-approvals`, {
@@ -293,7 +293,7 @@ registerApiTool(server,
   {
     connectedProjectId: z.string().uuid().optional().describe("Only this connected project's actions"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List pending actions", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ connectedProjectId }) => {
     const qs = connectedProjectId ? `?connectedProjectId=${encodeURIComponent(connectedProjectId)}` : "";
     return apiToolResult(await apiFetch(`/api/v1/pending-actions${qs}`), toText);
@@ -306,7 +306,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Connected project ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List platform updates", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/platform-updates`), toText)
 );
 
@@ -316,7 +316,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Connected project ID"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Check platform updates", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ id }) => apiToolResult(
     await apiFetch(`/api/v1/connected-projects/${id}/platform-updates/check`, { method: "POST", body: "{}" }), toText)
 );
@@ -329,7 +329,7 @@ registerApiTool(server,
     updateIds: z.array(z.string().min(1)).min(1).max(20).describe("Update ids from list_platform_updates"),
   },
   // Destructive: it can replace existing settings (verify_jwt, the auth email hook) and commit to staticbot/live.
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Apply platform updates", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ id, updateIds }) => apiToolResult(
     await apiFetch(`/api/v1/connected-projects/${id}/platform-updates/apply`, {
       method: "POST",
@@ -345,7 +345,7 @@ registerApiTool(server,
     id: z.string().uuid().describe("Connected project ID"),
     updateId: z.string().min(1).describe("Update id from list_platform_updates"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  { title: "Dismiss platform update", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   async ({ id, updateId }) => apiToolResult(
     await apiFetch(`/api/v1/connected-projects/${id}/platform-updates/${encodeURIComponent(updateId)}/dismiss`,
       { method: "POST", body: "{}" }),
@@ -360,7 +360,7 @@ registerApiTool(server,
     updateId: z.string().min(1).describe("Update id from list_platform_updates whose canRefresh is true"),
   },
   // Not read-only: it starts a sync run and records the new metadata, but changes no customer resource.
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Refresh platform update", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   async ({ id, updateId }) => apiToolResult(
     await apiFetch(`/api/v1/connected-projects/${id}/platform-updates/${encodeURIComponent(updateId)}/refresh`,
       { method: "POST", body: "{}" }),

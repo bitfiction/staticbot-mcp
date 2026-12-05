@@ -16,7 +16,7 @@ export function registerCutoverTools(server: McpServer, { apiFetch, toText }: To
     "Counts describe source writes, not confirmed missing target data. Present source, targetProjectRef, " +
     "copiedThrough, copyFinishedAt and the selected mode's confirmation before proposing a copy. " +
     "stateVersion is an optimistic snapshot, not approval or an authorization credential.",
-    { id }, { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { id }, { title: "Get connected project cutover", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/cutover`), toText));
 
   registerApiTool(server, "check_connected_project_cutover",
@@ -29,7 +29,7 @@ export function registerCutoverTools(server: McpServer, { apiFetch, toText }: To
     "the user names the address their customers use; it becomes the migration's live address.",
     { id, liveUrl: z.string().url().max(2048).optional()
         .describe("The live app's address, only when the user named it; omit to check the address Staticbot watches") },
-    { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    { title: "Check connected project cutover", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     async ({ id, liveUrl }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/cutover/check`,
       liveUrl ? { method: "POST", body: JSON.stringify({ liveUrl }) } : { method: "POST" }), toText));
 
@@ -46,7 +46,7 @@ export function registerCutoverTools(server: McpServer, { apiFetch, toText }: To
     "unknown outcome automatically, and never mark conflicts reviewed merely because the copy completed.",
     { id, mode: z.enum(["INSERT_ONLY", "FULL_UPDATE"]), expectedState,
       confirmed: z.literal(true).describe("Explicit approval of this source, target, copy window and selected mode") },
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Copy connected project late changes", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/cutover/copy`,
       { method: "POST", body: JSON.stringify(body) }), toText));
 
@@ -61,7 +61,7 @@ export function registerCutoverTools(server: McpServer, { apiFetch, toText }: To
     "this automatically after a copy. A changed-state 409 requires fresh inspection and approval. " +
     "Never retry a timed-out or unknown outcome automatically.",
     { id, expectedState, confirmed: z.literal(true).describe("The user explicitly confirmed review of this copy's conflicts") },
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+    { title: "Mark cutover conflicts reviewed", readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/cutover/conflicts/reviewed`,
       { method: "POST", body: JSON.stringify(body) }), toText));
 }

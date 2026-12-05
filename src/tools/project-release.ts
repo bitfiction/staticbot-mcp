@@ -17,7 +17,7 @@ export function registerProjectReleaseTools(server: McpServer, { apiFetch, toTex
       "Google\" works right now, and `previewLinks` open both pages on the preview to compare. Show the options " +
       "verbatim before asking the user to choose. Read-only.",
     { id: z.string().uuid().describe("Connected project ID") },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get sign-in page", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/sign-in-page`), toText),
   );
 
@@ -33,7 +33,7 @@ export function registerProjectReleaseTools(server: McpServer, { apiFetch, toTex
       choice: z.enum(["APP", "STATICBOT"]).describe("The page the user chose"),
       confirmed: z.literal(true).describe("True only after the user chose this page"),
     },
-    { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    { title: "Set sign-in page", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     async ({ id, choice, confirmed }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/sign-in-page`, {
       method: "PUT", body: JSON.stringify({ choice, confirmed }),
     }), toText),
@@ -46,7 +46,7 @@ export function registerProjectReleaseTools(server: McpServer, { apiFetch, toTex
       "Use callbackUrl as the authorized redirect URI and siteOrigins as authorized JavaScript origins. Direct the " +
       "user to the project's Domain and auth tab to save a Google client. The response contains no client secret.",
     { id: z.string().uuid().describe("Connected project ID") },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get Google sign-in setup", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/google-sign-in`), toText),
   );
 
@@ -58,7 +58,7 @@ export function registerProjectReleaseTools(server: McpServer, { apiFetch, toTex
       "would release; `canApprove`/`canReject` already reflect the caller's role. `firstGoLiveNeedsLaunch` means " +
       "production has never launched: going live is the hosting launch in the dashboard, not a sign-off. Read-only.",
     { id: z.string().uuid().describe("Connected project ID") },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get release pipeline", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/pipeline`), toText),
   );
 
@@ -77,7 +77,7 @@ export function registerProjectReleaseTools(server: McpServer, { apiFetch, toTex
       "or a newer push superseded the commit); a 409 means the stage now awaits another commit. Either way read " +
       "the pipeline again and ask again; never retry blindly. Follow the deployment with get_deployment.",
     signOff,
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Approve release", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ id, stageId, ...body }) => apiToolResult(await apiFetch(
       `/api/v1/connected-projects/${id}/pipeline/stages/${stageId}/approve`, {
         method: "POST", body: JSON.stringify(body),
@@ -90,7 +90,7 @@ export function registerProjectReleaseTools(server: McpServer, { apiFetch, toTex
       "A later push arms a new release. Confirm the stage and pending commit with the user first; a 409 " +
       "means the stage now awaits another commit.",
     signOff,
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+    { title: "Reject release", readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     async ({ id, stageId, ...body }) => apiToolResult(await apiFetch(
       `/api/v1/connected-projects/${id}/pipeline/stages/${stageId}/reject`, {
         method: "POST", body: JSON.stringify(body),
@@ -108,7 +108,7 @@ export function registerProjectReleaseTools(server: McpServer, { apiFetch, toTex
       gate: z.enum(["AUTO", "MANUAL"]).describe("The gate the user chose"),
       confirmed: z.literal(true).describe("True only after the user chose this gate"),
     },
-    { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    { title: "Set release gate", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     async ({ id, stageId, gate, confirmed }) => apiToolResult(await apiFetch(
       `/api/v1/connected-projects/${id}/pipeline/stages/${stageId}/gate`, {
         method: "PATCH", body: JSON.stringify({ gate, confirmed }),

@@ -58,18 +58,36 @@ export const apiToolOutputSchema = {
   result: apiResultSchema.describe("Staticbot tool output, including parsed JSON and report or workflow text"),
 };
 
-/** Register an API-backed tool using the current SDK descriptor form and shared output shape. */
+/**
+ * Every Staticbot tool states a human-readable title and all three behaviour hints. Directory reviews
+ * reject tools without them (Claude's connector directory requires a title plus readOnlyHint or
+ * destructiveHint; OpenAI's plugin review requires all three hints), so they are required here rather
+ * than left to each call site to remember.
+ */
+export type StaticbotToolAnnotations = ToolAnnotations & {
+  title: string;
+  readOnlyHint: boolean;
+  destructiveHint: boolean;
+  openWorldHint: boolean;
+};
+
+/**
+ * Register an API-backed tool using the current SDK descriptor form and shared output shape. The title is
+ * published both as the descriptor's top-level `title` (what current clients display) and inside
+ * `annotations` (what older clients and directory scanners read).
+ */
 export function registerApiTool<InputShape extends ZodRawShape>(
   server: McpServer,
   name: string,
   description: string,
   inputSchema: InputShape,
-  annotations: ToolAnnotations,
+  annotations: StaticbotToolAnnotations,
   handler: ToolCallback<InputShape>,
 ): void {
   server.registerTool(
     name,
     {
+      title: annotations.title,
       description,
       inputSchema,
       outputSchema: apiToolOutputSchema,

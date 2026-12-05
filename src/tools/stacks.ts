@@ -17,7 +17,7 @@ registerApiTool(server,
   "list_stacks",
   "List all infrastructure stacks. A stack groups one or more templates with a domain assignment. Each stack can have multiple deployments.",
   {},
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List stacks", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async () => {
     const data = await apiFetch("/api/v1/stacks");
     return apiToolResult(data, toText);
@@ -30,7 +30,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Stack ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get stack", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/stacks/${id}`);
     return apiToolResult(data, toText);
@@ -43,7 +43,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Stack ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List stack template updates", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/stacks/${id}/template-updates`);
     return apiToolResult(data, toText);
@@ -57,7 +57,7 @@ registerApiTool(server,
     id: z.string().uuid().describe("Stack ID"),
     templateId: z.string().uuid().describe("The template version the stack uses now — `templateId` from list_stack_template_updates"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  { title: "Adopt stack template update", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   async ({ id, templateId }) => {
     const data = await apiFetch(`/api/v1/stacks/${id}/template-updates/${templateId}/adopt`, {
       method: "POST",
@@ -100,7 +100,7 @@ registerApiTool(server,
       "Optional, Cloudflare Workers / SSR apps only. Where to host the app: the `value` of a choice from list_cloudflare_hosting_targets (its `managed.value` for Staticbot hosting, or a `customerOptions[].value` for the user's own Cloudflare account). Omit for Staticbot hosting. Only pass a value that response returned, and only after preflight_cloudflare_hosting returned ok — the domain must already live in one of that account's zones."
     ),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  { title: "Create stack", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   async ({ name, templateId, configOverrides, domainOption, supabaseIntegrationInstanceId, supabaseProjectRef, cloudflareChoice }) => {
     // The only free-form map on this tool, and so the only place a credential could be smuggled
     // in past a schema that otherwise names every field. Checked rather than merely documented.

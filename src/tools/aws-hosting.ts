@@ -37,7 +37,7 @@ export function registerAwsHostingTools(
           "`selectedValue` reflect that stack's AWS hosting rules.",
       ),
     },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "List AWS hosting targets", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ stackId }) => {
       const qs = stackId ? `?stackId=${encodeURIComponent(stackId)}` : "";
       const data = await apiFetch(`/api/v1/aws/hosting-targets${qs}`);

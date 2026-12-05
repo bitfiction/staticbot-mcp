@@ -174,6 +174,20 @@ try {
     assert(names.includes(name), `missing representative tool: ${name}`);
   }
 
+  // Directory reviews read these straight from tools/list: Claude's connector directory rejects a tool
+  // without a title and readOnlyHint/destructiveHint, and OpenAI's plugin review wants all three hints as
+  // explicit booleans. registerApiTool's StaticbotToolAnnotations type enforces this at compile time;
+  // this catches a tool registered around it.
+  const titles = tools.map(({ title }) => title);
+  assert.equal(new Set(titles).size, titles.length, "tool titles must be unique");
+  for (const tool of tools) {
+    assert(typeof tool.title === "string" && tool.title.trim(), `tool ${tool.name} must have a title`);
+    assert.equal(tool.annotations?.title, tool.title, `tool ${tool.name} must repeat its title in annotations`);
+    for (const hint of ["readOnlyHint", "destructiveHint", "openWorldHint"]) {
+      assert.equal(typeof tool.annotations?.[hint], "boolean", `tool ${tool.name} must set ${hint} explicitly`);
+    }
+  }
+
   for (const tool of tools) {
     assert(tool.description, `tool ${tool.name} must have a description`);
     assert(tool.inputSchema, `tool ${tool.name} must have an input schema`);

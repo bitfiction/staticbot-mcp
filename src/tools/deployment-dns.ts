@@ -26,7 +26,7 @@ export function registerDeploymentDnsTools(
         "Exact domainId from the OFFER_CLOUDFLARE_PUSH item in get_deployment.dns, or from get_worker_app_dns when canPush is true",
       ),
     },
-    { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    { title: "Push DNS to Cloudflare", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
     async ({ deploymentId, domainId }) => {
       const data = await apiFetch(
         `/api/v1/deployments/${deploymentId}/dns/${domainId}/push-cloudflare`,
@@ -51,7 +51,7 @@ export function registerDeploymentDnsTools(
     {
       deploymentId: z.string().uuid().describe("Deployment ID returned by get_deployment"),
     },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+    { title: "Check DNS records", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     async ({ deploymentId }) => {
       const data = await apiFetch(`/api/v1/deployments/${deploymentId}/dns/record-check`);
       return apiToolResult(data, toText);
@@ -72,7 +72,7 @@ export function registerDeploymentDnsTools(
     {
       deploymentId: z.string().uuid().describe("Cloudflare Workers deployment ID"),
     },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get Worker app DNS", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ deploymentId }) => {
       const data = await apiFetch(`/api/v1/deployments/${deploymentId}/worker-app-dns`);
       return apiToolResult(data, toText);
@@ -90,7 +90,7 @@ export function registerDeploymentDnsTools(
     {
       deploymentId: z.string().uuid().describe("Cloudflare Workers deployment ID"),
     },
-    { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    { title: "Recheck DNS verification", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     async ({ deploymentId }) => {
       const data = await apiFetch(
         `/api/v1/deployments/${deploymentId}/worker-app-dns/recheck`,

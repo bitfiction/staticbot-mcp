@@ -13,7 +13,7 @@ export function registerProjectLaunchTools(server: McpServer, { apiFetch, toText
       "If existingStackId is set, continue with that hosting instead of creating " +
       "another stack. Does not create hosting, start a deployment or change sign-in settings.",
     { id: z.string().uuid().describe("Connected project ID"), templateId: z.string().uuid().describe("Attached release template ID") },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get connected project launch", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id, templateId }) => apiToolResult(await apiFetch(
       `/api/v1/connected-projects/${id}/hosting/launch?templateId=${encodeURIComponent(templateId)}`), toText),
   );
@@ -45,7 +45,7 @@ export function registerProjectLaunchTools(server: McpServer, { apiFetch, toText
       expectedState: z.string().regex(/^[0-9a-f]{64}$/).describe("Exact plan.stateVersion the user approved"),
       confirmed: z.literal(true).describe("True only after explicit approval of these launch choices"),
     },
-    { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    { title: "Launch connected project", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/hosting/launch`, {
       method: "POST", body: JSON.stringify(body),
     }), toText),

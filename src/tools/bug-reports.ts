@@ -29,7 +29,7 @@ export function registerBugReportTools(server: McpServer, { apiFetch, toText }: 
       allowAiDiagnosis: z.boolean().default(false),
       waitSeconds: z.number().int().min(0).max(90).default(45),
     },
-    { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    { title: "Report app bug", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     async ({ id, symptomText, whatTheyDid, whenNoticed, allowAiDiagnosis, waitSeconds }, extra) => {
       const base = `/api/v1/connected-projects/${id}/bug-reports`;
       const deadline = Date.now() + waitSeconds * 1000;
@@ -65,7 +65,7 @@ export function registerBugReportTools(server: McpServer, { apiFetch, toText }: 
     "OPERATOR_REVIEW waits for Staticbot, and NO_SIGNATURE means the free investigation found no known issue. " +
     "This call does not spend credits, apply a fix or restart an investigation. For repair preview options and pricing, read get_bug_fix_preview.",
     { id: z.string().uuid(), reportId: z.string().uuid().optional() },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get bug report", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id, reportId }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/bug-reports${reportId ? `/${reportId}` : ""}`), toText),
   );
   registerApiTool(server, "get_bug_fix_preview",
@@ -73,7 +73,7 @@ export function registerBugReportTools(server: McpServer, { apiFetch, toText }: 
     "A successful build or promotion is not evidence that the original bug is fixed. Previews use the current backend/data. " +
     "Open the project's dashboard to review, test, promote or discard the linked change through Changes.",
     { id: z.string().uuid(), reportId: z.string().uuid() },
-    { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    { title: "Get bug fix preview", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     async ({ id, reportId }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/bug-reports/${reportId}/fix-preview`), toText),
   );
   registerApiTool(server, "prepare_bug_fix_preview",
@@ -84,7 +84,7 @@ export function registerBugReportTools(server: McpServer, { apiFetch, toText }: 
     "after an ended request or a live check reporting still broken. Review and promote/discard in the dashboard Changes tab.",
     { id: z.string().uuid(), reportId: z.string().uuid(), acceptedPriceCredits: z.number().int().min(0),
       acknowledgeSharedBackend: z.literal(true), previousChangeId: z.string().uuid().optional() },
-    { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    { title: "Prepare bug fix preview", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     async ({ id, reportId, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/bug-reports/${reportId}/fix-preview`,
       { method: "POST", body: JSON.stringify(body) }), toText),
   );
@@ -94,7 +94,7 @@ export function registerBugReportTools(server: McpServer, { apiFetch, toText }: 
     "Call only when the user explicitly reports their live-app check. A later rollback or alteration invalidates an earlier confirmation.",
     { id: z.string().uuid(), reportId: z.string().uuid(), changeId: z.string().uuid(), publishCommitSha: z.string().min(1).max(100),
       fixed: z.boolean(), liveAppChecked: z.literal(true) },
-    { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    { title: "Record bug fix check", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
     async ({ id, reportId, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/bug-reports/${reportId}/fix-verification`,
       { method: "POST", body: JSON.stringify(body) }), toText),
   );

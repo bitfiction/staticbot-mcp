@@ -18,7 +18,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Deployment ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get auto deploy settings", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/deployments/${id}/auto-deploy-settings`);
     return apiToolResult(data, toText);
@@ -34,7 +34,7 @@ registerApiTool(server,
     autoDeployLatestWebsite: z.boolean().optional().describe("Enable or disable automatic deployment of new website template versions"),
     autoDeployLatestInfra: z.boolean().optional().describe("Enable or disable automatic infrastructure template updates (reserved for future use)"),
   },
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  { title: "Update auto deploy settings", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   async ({ id, autoDeployLatestWebsite, autoDeployLatestInfra }) => {
     const body: Record<string, boolean> = {};
     if (autoDeployLatestWebsite !== undefined) body.autoDeployLatestWebsite = autoDeployLatestWebsite;
@@ -53,7 +53,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Deployment ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "Get auto deploy info", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/deployments/${id}/auto-deploy-info`);
     return apiToolResult(data, toText);
@@ -66,7 +66,7 @@ registerApiTool(server,
   {
     id: z.string().uuid().describe("Deployment ID"),
   },
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  { title: "List rollback versions", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/deployments/${id}/rollback-versions`);
     return apiToolResult(data, toText);
@@ -82,7 +82,7 @@ registerApiTool(server,
     id: z.string().uuid().describe("Deployment ID"),
     templateId: z.string().uuid().describe("Target template version ID from list_rollback_versions"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Roll back website", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ id, templateId }) => {
     const data = await apiFetch(
       `/api/v1/deployments/${id}/rollback-website?templateId=${encodeURIComponent(templateId)}`,
@@ -99,7 +99,7 @@ registerApiTool(server,
     id: z.string().uuid().describe("Deployment ID"),
     useLatest: z.boolean().optional().describe("Pull the latest website template version before redeploying (default: false)"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Redeploy website", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ id, useLatest }) => {
     const data = await apiFetch(
       `/api/v1/deployments/${id}/redeploy-website?useLatest=${useLatest ?? false}`,
@@ -117,7 +117,7 @@ registerApiTool(server,
     id: z.string().uuid().describe("Deployment ID"),
     confirmed: z.literal(true).describe("True only after the user confirmed the abort"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Abort deployment", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ id, confirmed }) => {
     const data = await apiFetch(`/api/v1/deployments/${id}/abort`, {
       method: "POST", body: JSON.stringify({ confirmed }),
@@ -138,7 +138,7 @@ registerApiTool(server,
     confirmed: z.literal(true).describe("True only after the user explicitly approved destroying it"),
     expectedStatus: z.string().min(1).describe("The deployment status from get_deployment that the user saw"),
   },
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  { title: "Destroy deployment", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ id, confirmed, expectedStatus }) => {
     const data = await apiFetch(`/api/v1/deployments/${id}/destroy`, {
       method: "POST", body: JSON.stringify({ confirmed, expectedStatus }),

@@ -12,7 +12,9 @@ listing, and Anthropic asks for both when a plugin uses a remote server:
 This is the Claude counterpart of the ChatGPT package in `README.md` here. Nothing in this file or in
 `plugins/staticbot/` is read by the ChatGPT builder or its submission check.
 
-State on 2026-12-05: neither listing has been submitted. Every tool now carries a title (unreleased).
+State on 2026-12-06: neither listing has been submitted. Every tool carries a title (released in
+mcp 1.8.62). Every tool was run once through a claude.ai custom connector on 2026-12-06, which is what
+the portal's "every tool was run" confirmation asks for; the run log stays outside the repository.
 The OAuth client `staticbot-claude-directory` is live in prod (applied and verified 2026-12-05).
 
 ## Connector listing

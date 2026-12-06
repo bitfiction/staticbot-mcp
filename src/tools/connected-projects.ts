@@ -14,14 +14,17 @@ export function registerConnectedProjectTools(server: McpServer, { apiFetch, toT
 
 registerApiTool(server,
   "list_connected_projects",
-  "List all connected projects. Connected projects sync changes from a GitHub repo to a target Supabase instance and optional Staticbot deployment. After a migration completes, enable continuous sync to keep the target up-to-date with Lovable, Bolt, Base44, or Firebase changes.",
+  "List all connected projects. A connected project is one app from a repository: its hosting and, once set up, Continuous Sync of changes to a target Supabase instance. " +
+  "Projects with syncMode NONE are hosting-only: importing a template (create_template) creates one, and Continuous Sync is not set up for it, so sync tools refuse it. " +
+  "After a migration completes, enable continuous sync to keep the target up-to-date with Lovable, Bolt, Base44, or Firebase changes.",
   {
-    syncMode: z.enum(["AUTOMATIC", "MANUAL", "PAUSED", "ARCHIVED"]).optional().describe("Filter by sync mode"),
+    syncMode: z.enum(["AUTOMATIC", "MANUAL", "PAUSED", "NONE", "ARCHIVED"]).optional().describe("Filter by sync mode. NONE lists hosting-only projects."),
   },
   { title: "List connected projects", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async ({ syncMode }) => {
-    const qs = syncMode ? `?syncMode=${encodeURIComponent(syncMode)}` : "";
-    const data = await apiFetch(`/api/v1/connected-projects${qs}`);
+    const params = new URLSearchParams({ includeHostingOnly: "true" });
+    if (syncMode) params.set("syncMode", syncMode);
+    const data = await apiFetch(`/api/v1/connected-projects?${params}`);
     return apiToolResult(data, toText);
   }
 );

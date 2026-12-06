@@ -36,7 +36,7 @@ registerApiTool(server,
 
 registerApiTool(server,
   "get_template",
-  "Get details of an organization-owned or built-in template by ID, including its backend-classified configuration variables. Each entry has `key`, `configured` (whether a value is set at all), and sanitized `value`. Staticbot never returns credential values, so read `configured` to tell \"withheld\" apart from \"not set\". For migrations, follow `migrationAction`, `collectionStage`, `sensitivity`, `resolution`, `integration`, and `migrationHint`; do not infer meaning or safety from prefixes. Include a configOverride only when `migrationEditable=true`. `migrationBackendDerived=true` means Staticbot derives the value from target state and user input cannot take precedence. `SECURITY_REVIEW` means stop and explain the client-exposure finding; `REVIEW_CONFIGURATION` means the variable needs an explicit template annotation. Never request either as a configOverride. `CONFIGURE_INTEGRATION` is follow-up work, not a migration-creation input.",
+  "Get details of an organization-owned or built-in template by ID, including its backend-classified configuration variables. Each entry has `key`, `configured` (whether a value is set at all), and sanitized `value`. Staticbot never returns credential values, so read `configured` to tell \"withheld\" apart from \"not set\". For migrations, follow `migrationAction`, `collectionStage`, `sensitivity`, `resolution`, `integration`, and `migrationHint`; do not infer meaning or safety from prefixes. Include a configOverride only when `migrationEditable=true`. `migrationBackendDerived=true` means Staticbot derives the value from target state and user input cannot take precedence. `SECURITY_REVIEW` means stop and explain the client-exposure finding; `REVIEW_CONFIGURATION` means the variable needs an explicit template annotation. Never request either as a configOverride. `CONFIGURE_INTEGRATION` is follow-up work, not a migration-creation input. `connectedProjectId` is the project this template's app belongs to (get_connected_project); null for built-in templates.",
   {
     id: z.string().uuid().describe("Template ID"),
   },
@@ -62,6 +62,7 @@ registerApiTool(server,
   "existing template from list_templates matches the repo. " +
   "For an app in a subfolder, pass repoPath so the scan and deployment use that folder. " +
   "If scanIncomplete is true, show scanStatusMessage and resolve source access before deploying. " +
+  "The response's connectedProjectId is the hosting-only project the import created for this app; use it with the connected-project tools. " +
   "The name is optional — if omitted, it's derived from the repo name.",
   {
     repoLink: z.string().describe("Repository URL (public or private; e.g. https://github.com/owner/repo or https://gitlab.com/group/project). Resolve it with list_source_repositories when a source-control integration is connected."),

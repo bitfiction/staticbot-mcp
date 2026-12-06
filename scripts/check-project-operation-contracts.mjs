@@ -24,6 +24,7 @@ const api = createHttpServer(async (request, response) => {
     response.writeHead(status, { "Content-Type": "application/json" });
     response.end(JSON.stringify(payload));
   };
+  if (request.url.startsWith("/api/v1/connected-projects?")) return json(200, []);
   if (request.url === `/api/v1/migrations/${missingId}/live-site`) {
     response.writeHead(204); return response.end();
   }
@@ -132,6 +133,11 @@ try {
         assert.equal(result.isError, true); assert.match(JSON.stringify(result.content), /HTTP 409/);
         assert.equal(requests.length, before + 1, "stale confirmations must not be retried with substituted targets");
       }
+      // Every template import creates a hosting-only project (syncMode NONE); V1 lists it only on request.
+      const listed = await client.callTool({ name: "list_connected_projects", arguments: { syncMode: "NONE" } });
+      assert.notEqual(listed.isError, true);
+      assert.equal(requests.at(-1).url, "/api/v1/connected-projects?includeHostingOnly=true&syncMode=NONE",
+        "list_connected_projects must include hosting-only projects, or an agent cannot reach a new template's project");
     } finally { await client.close(); await server.close(); }
   }
   console.log("Project operation contracts passed: 10 tools, confirmations, takeover acknowledgement, stale targets, retained evidence, both credentials");

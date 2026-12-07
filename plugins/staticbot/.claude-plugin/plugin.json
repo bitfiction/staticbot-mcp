@@ -29,11 +29,5 @@
     "aws",
     "cloudflare"
   ],
-  "skills": "./skills/",
-  "network": {
-    "hosts": [
-      "mcp.staticbot.dev",
-      "app.staticbot.dev"
-    ]
-  }
+  "skills": "./skills/"
 }

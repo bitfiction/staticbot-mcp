@@ -119,7 +119,7 @@ Other review rules we already meet:
   copy drifts, and `check-versions.mjs` keeps its `version` with the package. Raise the version on every
   release, because the directory picks up each commit on the tracked branch.
 - It references the remote server (`.mcp.json`, `type: http`), so it works in claude.ai chat, which
-  ignores local servers. It declares the hosts it reaches under `network.hosts`.
+  ignores local servers. It does not declare `network.hosts`: the portal refused that field on 2026-12-07.
 - Validate with `claude plugin validate ./plugins/staticbot`. It passed on 2026-12-05 with nothing to
   report. The portal runs more checks, a safety scan and a policy review.
 - The connector's first submission came back "Changes requested" on 2026-12-07, decided automatically
@@ -133,11 +133,14 @@ Other review rules we already meet:
 - The portal's validation (2026-12-07, at `4dd7df1`) is stricter than `claude plugin validate` for an
   organization that is not Verified. It refused the bundle for two reasons: it shipped a script and an
   HTML file (only Markdown, text, JSON, YAML and images are accepted), and `plugin.json` had a field
-  outside the allowed list (`$schema`, which Claude Code ignores). It would also have refused anything
+  outside the allowed list (`$schema`, which Claude Code ignores; on revalidation also `network`, which
+  Claude Code reads only from v2.1.328, so the portal's list predates it). It would also have refused anything
   that reads a credential from the user's machine (`STATICBOT_API_KEY`), and it asked for the icon at
   `.claude-plugin/icon.png`. The sync now leaves out the `staticbot` direct-API skill and the
   Codex-only `agents/openai.yaml` files, copies the icon there, and `--check` fails on a refused file
-  type, a `#!` file, a mention of `STATICBOT_API_KEY`, or a skill linking into `../staticbot/`. Other
+  type, a `#!` file, a mention of `STATICBOT_API_KEY` or a `$…KEY`/`$…TOKEN` shell variable (revalidation flagged the
+  write-freeze probe's `$ACCESS_TOKEN`; it now uses `YOUR_ACCESS_TOKEN` placeholders), a manifest field
+  off the accepted list, or a skill linking into `../staticbot/`. Other
   skills name the `staticbot` skill instead of linking to it. Submitting also needs GitHub connected
   in the Claude organization itself; a connection made in another organization doesn't count.
 - The icon is taken only at the first portal save or submission; changing it later does nothing.

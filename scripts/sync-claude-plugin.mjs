@@ -48,7 +48,9 @@ for (const entry of files(bundle)) {
   const text = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"].includes(extname(entry)) ? "" : readFileSync(path, "utf8");
   if (!allowedExtensions.has(extname(entry).toLowerCase())) refused.push(`${entry}: file type the directory refuses`);
   else if (text.startsWith("#!")) refused.push(`${entry}: starts with #!`);
-  else if (/STATICBOT_API_KEY/.test(text)) refused.push(`${entry}: reads a credential from the user's machine`);
+  else if (/STATICBOT_API_KEY|\$\{?[A-Z][A-Z0-9_]*(KEY|TOKEN|SECRET|PASSWORD)\b/.test(text)) {
+    refused.push(`${entry}: reads a credential from the user's machine (write YOUR_ACCESS_TOKEN-style placeholders)`);
+  }
   else if (entry.startsWith(`skills${sep}`) && /\]\(\.\.\/staticbot\//.test(text)) refused.push(`${entry}: links into the left-out staticbot skill`);
 }
 
@@ -60,6 +62,16 @@ const mirrored = (entry) => mirrors.some(({ to }) => {
 });
 const strays = files(bundle, (entry) => entry.split(/[\\/]/).includes(".DS_Store"))
   .filter((entry) => !handWritten.has(entry) && !mirrored(entry));
+
+// plugin.json fields the directory accepted from a non-Verified organization (2026-12-07). It refused
+// $schema, and then network: both are in Claude Code's manifest reference, but not on its list.
+const manifestFields = new Set(["name", "version", "description", "author", "homepage", "repository", "license",
+  "keywords", "skills", "mcpServers", "icon", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl",
+  "categories", "tags", "contributors"]);
+const manifest = JSON.parse(readFileSync(join(bundle, ".claude-plugin", "plugin.json"), "utf8"));
+for (const field of Object.keys(manifest)) {
+  if (!manifestFields.has(field)) refused.push(`.claude-plugin/plugin.json: field "${field}" is not on the directory's list`);
+}
 
 const drift = strays.map((entry) => `extra ${relative(root, join(bundle, entry))}`);
 for (const { from, to, skip } of mirrors) {

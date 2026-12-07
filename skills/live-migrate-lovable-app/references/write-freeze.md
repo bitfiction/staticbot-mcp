@@ -39,11 +39,11 @@ commit;
 
 ## 3. Probe (expected: failure)
 
-Generate this for the user, filled with the project URL and publishable/anon key from the repository's env file (public values). The user supplies `ACCESS_TOKEN` of a signed-in **non-admin** test account from their browser session and runs it themselves:
+Generate this for the user with `YOUR_PROJECT_URL` and `YOUR_ANON_KEY` replaced by the project URL and its publishable (anon) key, both public values. The user replaces `YOUR_ACCESS_TOKEN` with the access token of a signed-in **non-admin** test account from their browser session and runs it themselves:
 
 ```bash
-curl -s -X PATCH "$SUPABASE_URL/rest/v1/<table>?<owner_column>=eq.<test_user_id>" \
-  -H "apikey: $ANON_KEY" -H "Authorization: Bearer $ACCESS_TOKEN" \
+curl -s -X PATCH "YOUR_PROJECT_URL/rest/v1/<table>?<owner_column>=eq.<test_user_id>" \
+  -H "apikey: YOUR_ANON_KEY" -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
   -H "Content-Type: application/json" -H "Prefer: return=minimal" \
   -d '{"<harmless_column>": "<same value it already has>"}'
 ```

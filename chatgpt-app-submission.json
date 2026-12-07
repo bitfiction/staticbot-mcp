@@ -236,6 +236,30 @@
         "destructive_justification": "Does not delete, overwrite, or irreversibly alter data."
       }
     },
+    "list_domains": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only lists the workspace's domains with their DNS host, status and the stacks using them.",
+        "open_world_justification": "Reads facts Staticbot already stored; it does not query DNS or any third-party service.",
+        "destructive_justification": "Does not delete, overwrite, or irreversibly alter data."
+      }
+    },
+    "get_domain": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only retrieves one domain's DNS host, registrar, guide links, latest stored DNS check and usage.",
+        "open_world_justification": "Reads facts Staticbot already stored; it does not run a new DNS lookup or contact the DNS provider.",
+        "destructive_justification": "Does not delete, overwrite, or irreversibly alter data."
+      }
+    },
     "recheck_dns_verification": {
       "annotations": {
         "readOnlyHint": false,

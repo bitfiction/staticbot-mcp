@@ -681,6 +681,32 @@
         }
       }
     },
+    "/api/v1/dns-domains/overview" : {
+      "get" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
+      }
+    },
+    "/api/v1/dns-domains/{id}/facts" : {
+      "parameters" : [ {
+        "name" : "id",
+        "in" : "path",
+        "required" : true,
+        "schema" : {
+          "type" : "string"
+        }
+      } ],
+      "get" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
+      }
+    },
     "/api/v1/integrations/instances/{instanceId}/repositories" : {
       "parameters" : [ {
         "name" : "instanceId",

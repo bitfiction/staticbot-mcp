@@ -10,6 +10,7 @@ import { registerCloudflareHostingTools } from "../tools/cloudflare-hosting.js";
 import { registerConnectedProjectTools } from "../tools/connected-projects.js";
 import { registerCutoverTools } from "../tools/cutover.js";
 import { registerDeploymentDnsTools } from "../tools/deployment-dns.js";
+import { registerDomainTools } from "../tools/domains.js";
 import { registerDeploymentManagementTools } from "../tools/deployment-management.js";
 import { registerDeploymentTools } from "../tools/deployments.js";
 import { registerGateTools } from "../tools/gates.js";
@@ -52,6 +53,7 @@ export function createServer(context: ToolContext): McpServer {
   registerStackTools(server, context);
   registerDeploymentTools(server, context);
   registerDeploymentDnsTools(server, context);
+  registerDomainTools(server, context);
   registerAwsHostingTools(server, context);
   registerCloudflareHostingTools(server, context);
   registerDeploymentManagementTools(server, context);

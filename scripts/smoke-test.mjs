@@ -6,7 +6,7 @@ import {
   getDefaultEnvironment,
 } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const expectedToolCount = 139;
+const expectedToolCount = 141;
 const expectedTools = [
   "report_app_bug",
   "get_bug_report",
@@ -65,6 +65,8 @@ const expectedTools = [
   "push_dns_to_cloudflare",
   "check_dns_records",
   "get_worker_app_dns",
+  "list_domains",
+  "get_domain",
   "list_aws_hosting_targets",
   "list_cloudflare_hosting_targets",
   "preflight_cloudflare_hosting",

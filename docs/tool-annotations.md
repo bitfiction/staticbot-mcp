@@ -39,6 +39,10 @@ Deliberately **not** destructive, and worth knowing why:
   a deployment's records are in place, the second reads a Workers custom hostname's records and status from
   Cloudflare without asking it to retry (that is `recheck_dns_verification`, which is not read-only). Neither
   writes a record, so `openWorldHint` stays false, like `preflight_cloudflare_hosting`.
+- `list_domains` / `get_domain` only read what Staticbot already stored about the workspace's domains (the
+  latest DNS check, the provider matched from it, the stacks using each domain). They run no DNS lookup and
+  contact no provider, so both are read-only with `openWorldHint` false. A fresh check is the app's DNS audit,
+  which these tools don't trigger.
 - `get_account_status` only reads the caller's own account, organization, plan and connection state.
   It returns no secrets by construction — a connection is a boolean and a dashboard link.
 - `list_source_repositories` only reads the public and private repositories already granted to the

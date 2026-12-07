@@ -2,7 +2,11 @@
   "mcpServers": {
     "staticbot": {
       "type": "http",
-      "url": "https://mcp.staticbot.dev/mcp"
+      "url": "https://mcp.staticbot.dev/mcp",
+      "oauth": {
+        "clientId": "staticbot-claude-code",
+        "callbackPort": 47821
+      }
     }
   }
 }

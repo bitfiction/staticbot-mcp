@@ -110,11 +110,16 @@ Other review rules we already meet:
 
 ## Open questions
 
-- **Claude Code sign-in.** Claude Code does not use the claude.ai client. It signs in with its own Client
-  ID Metadata Document and a localhost redirect. Our Keycloak advertises no CIMD support and accepts
-  self-registration only for `*.lovable.dev`, so the bundle's remote server will probably fail to sign
-  in when used directly from Claude Code. Once the connector is live, check whether a claude.ai
-  connection covers Claude Code. Until then, the Claude Code path is the root plugin with an API key.
+- **Claude Code sign-in (answered 2026-12-07).** Claude Code does not use either claude.ai client. With
+  no client configured it tries to register itself, and our Keycloak (no CIMD, self-registration only
+  for `*.lovable.dev`) refuses: "This service doesn't accept sign-ins from Claude Code." The bundle's
+  `.mcp.json` therefore names a pre-registered public client, `oauth.clientId: staticbot-claude-code`
+  with `oauth.callbackPort: 47821` (redirect `http://localhost:47821/callback`), defined in
+  control-center `docker/keycloak/shared/mcp/mcp-clients.json`. A server configured that way goes
+  straight to Keycloak's sign-in page with that client, PKCE S256 and both Staticbot scopes (checked
+  with `claude mcp login --no-browser`). The plugin docs say a plugin's `.mcp.json` has "the same shape
+  as a project `.mcp.json`" but do not mention `oauth`, so after the client is applied to prod, sign in
+  once through the bundle itself (`claude --plugin-dir ./plugins/staticbot`, `/mcp`) before submitting.
 - Whether the portal accepts a public client with no secret, in which case `staticbot-claude` could be
   entered as it is. The docs say confidential.
 - MCP Apps (interactive UI in chat) are a separate decision. In Claude, embedded pages are available

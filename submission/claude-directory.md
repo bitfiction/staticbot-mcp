@@ -101,6 +101,14 @@ Other review rules we already meet:
   ignores local servers. It declares the hosts it reaches under `network.hosts`.
 - Validate with `claude plugin validate ./plugins/staticbot`. It passed on 2026-12-05 with nothing to
   report. The portal runs more checks, a safety scan and a policy review.
+- The first plugin submission came back "Changes requested" on 2026-12-07, decided automatically: the
+  bundle's server has tools that send, publish, delete, pay or change access, and the README,
+  manifest and component descriptions did not say so. The directory reads `plugin.json` for name,
+  one-liner, author and links, `README.md` for the description, and `.mcp.json` for the server. The
+  README's "What the Staticbot tools can do" section answers it; when a tool adds a new kind of
+  effect (a new external account, a new way to delete or spend), add it there. The old README also
+  claimed the server "reaches nothing outside" the user's organization, which the GitHub, Supabase
+  and Cloudflare writes contradict.
 - The icon is taken only at the first portal save or submission; changing it later does nothing.
 - The repository must be public before the listing goes live.
 - Why not submit the repository root: its plugin starts `npx` without a pinned version, which blocks

@@ -29,14 +29,59 @@ your Staticbot account.
   - `sync-vibe-coded-app`: review and apply Continuous Sync runs.
   - `staticbot`: operate the Staticbot REST API directly when the connector is not available.
 
+## What the Staticbot tools can do
+
+Most of the connector's tools only read. The others change the signed-in user's Staticbot workspace,
+and many of them also act on the accounts the user has connected to Staticbot: GitHub, Supabase,
+Cloudflare and AWS. Every tool is marked as read-only or not, and as destructive or not, so Claude asks
+before it calls a tool that changes something unless the user has chosen to always allow it.
+Destroying a deployment and cleaning a migration target also need a confirmation value that Claude
+sets only after the user has agreed to that specific action.
+
+In plain words, the tools can:
+
+- **Publish.** Deploy, redeploy and roll back websites and apps; build previews; launch a migrated app
+  on its domain; approve a release to production; apply Continuous Sync changes and platform updates
+  to a live app and its database; and switch the live site between Staticbot's mirror branch and the
+  builder's own branch. These change what the public sees at the app's address.
+- **Send changes to the user's connected accounts.**
+  - GitHub: push commits and branches to the user's repository (the migrated backend settings, sync
+    merges, the Staticbot mirror branch, and a temporary data-export function that a migration adds
+    and later removes), and create, reset or remove the repository's webhook.
+  - Supabase: create a project in the user's Supabase organization; write the migrated schema, data,
+    users, files, functions and settings into the target project; and change its sign-in URLs.
+  - Cloudflare: write a deployment's DNS records into the user's Cloudflare zone, replacing records of
+    the same name. Nameservers and mail records are never changed.
+  - Hosting: create, change and remove the hosting resources a deployment needs, on Staticbot's
+    infrastructure or the user's own AWS or Cloudflare account.
+  - The app's own backend workflows: turn scheduled and record-change workflows on or off. Once on,
+    they do whatever the app's workflows do, such as sending email or calling other services.
+  - Staticbot: file a bug report about an app and request a fix proposal, which Staticbot's team
+    reviews before it is offered.
+  - The web: scan a public website the user names, which fetches that site's pages.
+- **Delete.** Destroy a deployment's hosting, CDN and DNS records, which takes that site offline; abort
+  a deployment; clean a migration target, which deletes its database objects, sign-in users and
+  sessions, or every Storage bucket and file; skip a pending sync change; and overwrite target records
+  with current builder values during a cutover copy. These cannot be undone, and their tool
+  descriptions say so.
+- **Spend.** Some tools spend the workspace's Staticbot AI credits and state the price before they
+  run: an AI bug diagnosis (2 credits), an AI merge-conflict resolution (1 credit, charged only when
+  the merge succeeds) and a priced bug-fix proposal. Creating a Supabase project or a deployment can
+  add charges to the user's own Supabase, AWS or Cloudflare bill. No tool buys a plan, adds a payment
+  method or charges a card; that happens in the Staticbot dashboard.
+- **Change access.** Choose the sign-in page an app's users see; change the sign-in domain of an app
+  hosted elsewhere; and change how much human approval sync runs, migrations and releases need
+  (approval levels, release gates, automatic deploys). No tool invites people, shares a workspace or
+  changes who can sign in to Staticbot.
+
 ## What it runs and what it sends
 
 - Tool calls go to `https://mcp.staticbot.dev/mcp`, which acts strictly as the signed-in user, within
-  the access they approved, and reaches nothing outside their own Staticbot organization. Every tool is
-  annotated as read-only or not, and as destructive or not. A migration runs only after the user has
-  reviewed its discovery results and confirmed it; choice gates, rollbacks, platform updates and
-  destructive sync changes wait for the user. No tool accepts passwords, API keys or other
-  credentials; the user enters those in the Staticbot dashboard.
+  the access they approved. It changes only that user's Staticbot organization and the accounts they
+  connected to it, as listed above. A migration runs only after the user has reviewed its discovery
+  results and confirmed it; choice gates, rollbacks, platform updates and destructive sync changes
+  wait for the user. No tool accepts passwords, API keys or other credentials; the user enters those
+  in the Staticbot dashboard.
 - The `staticbot` skill includes `skills/staticbot/scripts/staticbot-api.sh`, a shell helper used only
   where Claude has a shell (Claude Code, or Cowork on the user's computer). It sends HTTPS requests to
   the Staticbot API (`https://app.staticbot.dev` unless `STATICBOT_API_URL` is set), authenticated with

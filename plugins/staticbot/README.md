@@ -27,7 +27,6 @@ your Staticbot account.
   - `live-migrate-ai-built-app`, `live-migrate-lovable-app`, `live-migrate-base44-app`: plan a
     production cutover for an app that already has users.
   - `sync-vibe-coded-app`: review and apply Continuous Sync runs.
-  - `staticbot`: operate the Staticbot REST API directly when the connector is not available.
 
 ## What the Staticbot tools can do
 
@@ -82,11 +81,8 @@ In plain words, the tools can:
   results and confirmed it; choice gates, rollbacks, platform updates and destructive sync changes
   wait for the user. No tool accepts passwords, API keys or other credentials; the user enters those
   in the Staticbot dashboard.
-- The `staticbot` skill includes `skills/staticbot/scripts/staticbot-api.sh`, a shell helper used only
-  where Claude has a shell (Claude Code, or Cowork on the user's computer). It sends HTTPS requests to
-  the Staticbot API (`https://app.staticbot.dev` unless `STATICBOT_API_URL` is set), authenticated with
-  the `STATICBOT_API_KEY` environment variable. The key is never passed as an argument.
-- Nothing else is installed, downloaded or executed.
+- The plugin contains only Markdown skills and the connector address. It installs, downloads and runs
+  nothing on the user's computer, and reads no keys or files from it.
 
 ## Privacy, terms and support
 
@@ -98,5 +94,5 @@ In plain words, the tools can:
 ## Source
 
 This folder is generated from the [staticbot-mcp](https://github.com/bitfiction/staticbot-mcp)
-repository: the skills are copied from its `skills/` folder by `npm run sync:claude-plugin`. Edit them
-there, not here. Licensed under MIT.
+repository: the skills are copied from its `skills/` folder by `npm run sync:claude-plugin`, all but
+the direct-API skill, which needs a local API key. Edit them there, not here. Licensed under MIT.

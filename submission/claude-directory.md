@@ -26,13 +26,34 @@ Values to paste. Re-read them against `.codex-plugin/plugin.json` `interface` be
 | Server URL | `https://mcp.staticbot.dev/mcp` |
 | Name (≤100) | Staticbot |
 | One-liner (≤200) | Deploy web apps, migrate Lovable and Base44 apps to infrastructure you control, and keep them in sync. |
-| Description (≤2000) | `.codex-plugin/plugin.json` `interface.longDescription` |
+| Description (≤2000) | The Claude-only text under "Connector description" below (not the OpenAI `longDescription`) |
 | Categories (1–5) | Developer tools (plus whatever else the portal offers that fits) |
 | Documentation | https://www.staticbot.dev/platform/mcp-server |
 | Privacy policy | https://www.staticbot.dev/privacy |
 | Support | https://www.staticbot.dev/contact (hello@staticbot.dev) |
 | Icon | `assets/staticbot-icon.png` (512×512 PNG) |
 | URL slug | `staticbot`. **Permanent once published.** |
+
+### Connector description
+
+The first connector submission came back "Changes requested" on 2026-12-07, decided automatically:
+the server has tools that send, publish, delete, pay or change access, and the listing did not say so.
+The directory checks a connector listing as a small plugin, with the listing's description standing in
+for a README, so the description must name those effects in plain words. The OpenAI `longDescription`
+(290 characters) did not, and stays as it is for ChatGPT. Paste this instead (1950 characters; it
+condenses `plugins/staticbot/README.md`, "What the Staticbot tools can do"; keep the two in step):
+
+```text
+Staticbot deploys web apps from source repositories, migrates apps built with Lovable, Base44, Bolt or Firebase to a Supabase project and hosting you control, and keeps a migrated app in sync with later builder changes. Connect your workspace to run these workflows from Claude.
+
+What the tools can do: many only read. The others act as you, in your Staticbot workspace and in the accounts you connected to it; Claude asks before calling them unless you always allow them.
+- Publish: deploy, redeploy and roll back sites and apps, build previews, launch a migrated app on its domain, approve releases to production, and apply sync changes and platform updates to a live app and its database.
+- Send changes to your accounts: push commits and branches to your GitHub repository and manage its webhook; create a Supabase project and write migrated schema, data, users, files and functions into it; write a deployment's DNS records into your Cloudflare zone (never nameservers or mail records); create and remove hosting (Staticbot's, or your own AWS or Cloudflare); turn an app's backend workflows on or off; file bug reports with Staticbot; scan a public website you name.
+- Delete: destroy a deployment's hosting and DNS records, which takes the site offline; clean a migration target's database, sign-in users or storage; skip pending sync changes; overwrite target records during a cutover copy. These cannot be undone.
+- Spend: AI bug diagnosis (2 AI credits), AI merge-conflict resolution (1 credit) and priced bug-fix proposals use your Staticbot AI credits. Supabase projects and deployments can add charges to your own cloud bills. No tool buys a plan or takes payment details.
+- Change access: choose the sign-in page your app's users see, change an externally hosted app's sign-in domain, and change approval levels, release gates and automatic deploys. No tool invites people or shares your workspace.
+No tool accepts passwords or API keys.
+```
 
 The compliance step needs seven acknowledgements: directory guidelines, first-party API, no financial
 transfers, no AI media generation, no prompt injection, no conversation data collection, public docs.
@@ -101,14 +122,24 @@ Other review rules we already meet:
   ignores local servers. It declares the hosts it reaches under `network.hosts`.
 - Validate with `claude plugin validate ./plugins/staticbot`. It passed on 2026-12-05 with nothing to
   report. The portal runs more checks, a safety scan and a policy review.
-- The first plugin submission came back "Changes requested" on 2026-12-07, decided automatically: the
-  bundle's server has tools that send, publish, delete, pay or change access, and the README,
+- The connector's first submission came back "Changes requested" on 2026-12-07, decided automatically
+  (see "Connector description"). The plugin is checked the same way: its server has tools that send, publish, delete, pay or change access, and the README,
   manifest and component descriptions did not say so. The directory reads `plugin.json` for name,
   one-liner, author and links, `README.md` for the description, and `.mcp.json` for the server. The
   README's "What the Staticbot tools can do" section answers it; when a tool adds a new kind of
   effect (a new external account, a new way to delete or spend), add it there. The old README also
   claimed the server "reaches nothing outside" the user's organization, which the GitHub, Supabase
   and Cloudflare writes contradict.
+- The portal's validation (2026-12-07, at `4dd7df1`) is stricter than `claude plugin validate` for an
+  organization that is not Verified. It refused the bundle for two reasons: it shipped a script and an
+  HTML file (only Markdown, text, JSON, YAML and images are accepted), and `plugin.json` had a field
+  outside the allowed list (`$schema`, which Claude Code ignores). It would also have refused anything
+  that reads a credential from the user's machine (`STATICBOT_API_KEY`), and it asked for the icon at
+  `.claude-plugin/icon.png`. The sync now leaves out the `staticbot` direct-API skill and the
+  Codex-only `agents/openai.yaml` files, copies the icon there, and `--check` fails on a refused file
+  type, a `#!` file, a mention of `STATICBOT_API_KEY`, or a skill linking into `../staticbot/`. Other
+  skills name the `staticbot` skill instead of linking to it. Submitting also needs GitHub connected
+  in the Claude organization itself; a connection made in another organization doesn't count.
 - The icon is taken only at the first portal save or submission; changing it later does nothing.
 - The repository must be public before the listing goes live.
 - Why not submit the repository root: its plugin starts `npx` without a pinned version, which blocks

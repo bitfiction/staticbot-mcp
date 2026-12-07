@@ -5,7 +5,7 @@ description: Move a live Lovable or Base44 app that already has users to custome
 
 # Live-Migrate an AI-Built App
 
-This skill orchestrates a **planned-downtime** cutover of a production app. The Staticbot migration itself is delegated to the sibling [migrate-vibe-coded-app](../migrate-vibe-coded-app/SKILL.md) skill and its `pendingAction` routing; deployment and DNS mechanics come from [deploy-web-app-with-staticbot](../deploy-web-app-with-staticbot/SKILL.md). Use Staticbot MCP tools when available, otherwise the [direct API skill](../staticbot/SKILL.md).
+This skill orchestrates a **planned-downtime** cutover of a production app. The Staticbot migration itself is delegated to the sibling [migrate-vibe-coded-app](../migrate-vibe-coded-app/SKILL.md) skill and its `pendingAction` routing; deployment and DNS mechanics come from [deploy-web-app-with-staticbot](../deploy-web-app-with-staticbot/SKILL.md). Use Staticbot MCP tools when available, otherwise the `staticbot` direct API skill if it is installed.
 
 Then load the builder sub-skill: [live-migrate-lovable-app](../live-migrate-lovable-app/SKILL.md) or [live-migrate-base44-app](../live-migrate-base44-app/SKILL.md). It owns the source write freeze, which differs completely between builders.
 

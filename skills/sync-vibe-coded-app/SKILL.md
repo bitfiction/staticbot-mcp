@@ -5,7 +5,7 @@ description: Keep a migrated Base44, Lovable, Bolt, Firebase, or Supabase applic
 
 # Sync a Vibe-Coded App
 
-Use Staticbot MCP tools when available. If they are unavailable, read the sibling [direct API skill](../staticbot/SKILL.md) before using its REST helper.
+Use Staticbot MCP tools when available. If they are unavailable and the `staticbot` direct API skill is installed, read it before using its REST helper; otherwise ask the user to connect Staticbot.
 
 Read [references/sync-workflow.md](references/sync-workflow.md) for the tool sequence.
 

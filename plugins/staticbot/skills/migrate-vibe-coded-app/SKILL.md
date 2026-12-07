@@ -5,7 +5,7 @@ description: Migrate applications from Base44, Lovable, Bolt, or Firebase to cus
 
 # Migrate a Vibe-Coded App
 
-Use Staticbot MCP tools when available. If they are unavailable, read the sibling [direct API skill](../staticbot/SKILL.md) before using its REST helper.
+Use Staticbot MCP tools when available. If they are unavailable and the `staticbot` direct API skill is installed, read it before using its REST helper; otherwise ask the user to connect Staticbot.
 
 Read [references/migration-workflow.md](references/migration-workflow.md) for source-specific preparation and action routing.
 

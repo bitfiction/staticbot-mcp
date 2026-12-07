@@ -1,3 +1,10 @@
+# Maintenance page
+
+The page the maintenance commit serves for every path during the cutover window. Copy the markup
+below into the app, fill in every bracketed placeholder, and keep it self-contained: no scripts, no
+external assets and no calls to the backend.
+
+```html
 <!doctype html>
 <html lang="en">
 <head>
@@ -25,3 +32,4 @@
   </main>
 </body>
 </html>
+```

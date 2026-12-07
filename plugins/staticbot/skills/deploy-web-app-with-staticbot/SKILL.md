@@ -5,7 +5,7 @@ description: Deploy a static, SPA, SSR, or full-stack web application with Stati
 
 # Deploy a Web App with Staticbot
 
-Use Staticbot MCP tools when available. If they are unavailable, read the sibling [direct API skill](../staticbot/SKILL.md) before using its REST helper.
+Use Staticbot MCP tools when available. If they are unavailable and the `staticbot` direct API skill is installed, read it before using its REST helper; otherwise ask the user to connect Staticbot.
 
 ## Keep target selection inside Staticbot
 

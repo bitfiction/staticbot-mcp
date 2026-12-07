@@ -18,7 +18,7 @@ A Staticbot stack's domain is fixed once its deployment is created, and one host
 
 ## The maintenance commit
 
-Make the smallest change that makes the build render only the maintenance page from [assets/maintenance/index.html](../assets/maintenance/index.html) (placeholders filled in):
+Make the smallest change that makes the build render only the maintenance page in [assets/maintenance-page.md](../assets/maintenance-page.md) (placeholders filled in):
 
 - **SPA / static (AWS static):** replace the app's entry HTML body with the maintenance markup and remove the module script tag, so no app code loads. Keep the build command working.
 - **SSR (Cloudflare Workers):** make the root route or layout return the maintenance markup for every path, without touching data loaders that call the backend.

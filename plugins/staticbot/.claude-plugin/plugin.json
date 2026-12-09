@@ -1,6 +1,6 @@
 {
   "name": "staticbot",
-  "version": "1.8.7",
+  "version": "1.8.8",
   "description": "Deploy web apps, migrate Lovable, Base44, Bolt and Firebase apps to infrastructure you control, and keep them synchronized, with explicit approval before any change.",
   "author": {
     "name": "BITFICTION, s.r.o.",

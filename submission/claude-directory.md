@@ -40,18 +40,18 @@ The first connector submission came back "Changes requested" on 2026-12-07, deci
 the server has tools that send, publish, delete, pay or change access, and the listing did not say so.
 The directory checks a connector listing as a small plugin, with the listing's description standing in
 for a README, so the description must name those effects in plain words. The OpenAI `longDescription`
-(290 characters) did not, and stays as it is for ChatGPT. Paste this instead (1950 characters; it
+(290 characters) did not, and stays as it is for ChatGPT. Paste this instead (1974 characters; it
 condenses `plugins/staticbot/README.md`, "What the Staticbot tools can do"; keep the two in step):
 
 ```text
-Staticbot deploys web apps from source repositories, migrates apps built with Lovable, Base44, Bolt or Firebase to a Supabase project and hosting you control, and keeps a migrated app in sync with later builder changes. Connect your workspace to run these workflows from Claude.
+Staticbot deploys web apps from source repositories, migrates apps built with Lovable, Base44, Bolt or Firebase to a Supabase project and hosting you control, and keeps a migrated app in sync with later builder changes.
 
-What the tools can do: many only read. The others act as you, in your Staticbot workspace and in the accounts you connected to it; Claude asks before calling them unless you always allow them.
+What the tools can do: many only read. The others act as you, in your Staticbot workspace and connected accounts; Claude asks before calling them unless you always allow them.
 - Publish: deploy, redeploy and roll back sites and apps, build previews, launch a migrated app on its domain, approve releases to production, and apply sync changes and platform updates to a live app and its database.
-- Send changes to your accounts: push commits and branches to your GitHub repository and manage its webhook; create a Supabase project and write migrated schema, data, users, files and functions into it; write a deployment's DNS records into your Cloudflare zone (never nameservers or mail records); create and remove hosting (Staticbot's, or your own AWS or Cloudflare); turn an app's backend workflows on or off; file bug reports with Staticbot; scan a public website you name.
-- Delete: destroy a deployment's hosting and DNS records, which takes the site offline; clean a migration target's database, sign-in users or storage; skip pending sync changes; overwrite target records during a cutover copy. These cannot be undone.
-- Spend: AI bug diagnosis (2 AI credits), AI merge-conflict resolution (1 credit) and priced bug-fix proposals use your Staticbot AI credits. Supabase projects and deployments can add charges to your own cloud bills. No tool buys a plan or takes payment details.
-- Change access: choose the sign-in page your app's users see, change an externally hosted app's sign-in domain, and change approval levels, release gates and automatic deploys. No tool invites people or shares your workspace.
+- Send: push commits and branches to your GitHub repository and manage its webhook; create a Supabase project and write migrated schema, data, users, files and functions into it; write DNS records into your Cloudflare zone (never nameservers or mail records); create and remove hosting on Staticbot, AWS or Cloudflare; turn an app's backend workflows on or off; test a saved Google or Dropbox OAuth client with that provider; send the email or Slack notifications set up in your workspace; file bug reports with Staticbot; scan a public website you name.
+- Delete: destroy a deployment's hosting and DNS records, taking the site offline; clean a migration target's database, sign-in users or storage; skip pending sync changes; overwrite target records during a cutover copy; revert backend functions a platform update rebuilt. These cannot be undone.
+- Spend: AI bug diagnosis (2 credits), AI merge-conflict resolution (1 credit) and priced bug-fix proposals use Staticbot AI credits. Supabase projects and deployments can add charges to your own cloud bills. No tool buys a plan or takes payment details.
+- Change access: choose your app's sign-in page, change an externally hosted app's sign-in domain, and change approval levels, release gates and automatic deploys. No tool invites people or shares your workspace.
 No tool accepts passwords or API keys.
 ```
 
@@ -127,7 +127,12 @@ Other review rules we already meet:
   manifest and component descriptions did not say so. The directory reads `plugin.json` for name,
   one-liner, author and links, `README.md` for the description, and `.mcp.json` for the server. The
   README's "What the Staticbot tools can do" section answers it; when a tool adds a new kind of
-  effect (a new external account, a new way to delete or spend), add it there. The old README also
+  effect (a new external account, a new way to send, delete or spend), add it there and to the
+  connector description. On 2026-12-09 both gained three effects the first version missed:
+  `restore_platform_update_functions` (reverts a platform update's rebuilt functions on the live
+  backend), the email and Slack notifications some actions make Staticbot send (named in
+  `check_connected_project_cutover`'s description), and `test_connection_credentials`, which sends a
+  saved OAuth client to Google's or Dropbox's token endpoint. The old README also
   claimed the server "reaches nothing outside" the user's organization, which the GitHub, Supabase
   and Cloudflare writes contradict.
 - The portal's validation (2026-12-07, at `4dd7df1`) is stricter than `claude plugin validate` for an

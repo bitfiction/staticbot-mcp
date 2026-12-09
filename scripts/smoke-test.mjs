@@ -6,7 +6,7 @@ import {
   getDefaultEnvironment,
 } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const expectedToolCount = 141;
+const expectedToolCount = 142;
 const expectedTools = [
   "report_app_bug",
   "get_bug_report",
@@ -101,6 +101,7 @@ const expectedTools = [
   "apply_platform_updates",
   "dismiss_platform_update",
   "refresh_platform_update",
+  "restore_platform_update_functions",
 ];
 
 const installedCommand = process.env.STATICBOT_MCP_COMMAND;

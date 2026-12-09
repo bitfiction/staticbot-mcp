@@ -181,7 +181,10 @@ it is a mutating operation. `apply_platform_updates` applies the selected fixes 
 approves the returned effects. Customer-owned branches get pull requests, never direct pushes.
 `dismiss_platform_update` declines optional fixes; required fixes cannot be dismissed.
 `refresh_platform_update` re-runs the read-only refresh of an update marked `canRefresh` (Refresh account
-connections); it installs nothing and changes no credentials or user connections. Follow the
+connections); it installs nothing and changes no credentials or user connections.
+`restore_platform_update_functions` undoes an update's backend function rebuild when its entry has
+`functionsRestore.available`: the earlier function files go back on Staticbot's branch and are redeployed
+as they were. Secrets, settings and the frontend part of the update stay as they are; confirm first. Follow the
 returned sync run and PR links. The server feature flag may keep these operations disabled during rollout.
 
 ### Backend controls and source updates

@@ -4,7 +4,7 @@
   "app_info": {
     "display_name": "Staticbot",
     "subtitle": "Deploy and migrate web apps",
-    "description": "Staticbot helps users deploy websites, manage deployment DNS and updates, migrate application backends to Supabase, operate continuous sync, and find available migration support routes through ChatGPT.",
+    "description": "Staticbot helps developers and agencies deploy web apps from source repositories, migrate Lovable, Base44, Bolt, or Firebase app backends to Supabase, and keep deployed apps in sync with later source changes. Connect your Staticbot workspace to inspect templates, projects, deployments, migration plans, and DNS.\n\nStaticbot can build previews, publish or roll back live releases, write DNS records to a connected Cloudflare zone, and create or remove hosting. Migration and sync can write application data, user accounts, files, schemas, and functions to connected services. Tools can push repository changes, manage webhooks, send configured email or Slack notifications, and create Staticbot bug reports.\n\nAuthorized operations can delete selected migration-target data, overwrite records during a cutover, or destroy a deployment and take it offline. You can also change sign-in settings, approval rules, and automatic deployment settings. Staticbot asks for specific approval where the workflow requires it. AI bug diagnosis, merge help, and repair previews can use Staticbot credits. Cloud projects and deployments can incur provider charges. Manage plans and billing through Staticbot or the cloud provider.",
     "category": "DEVELOPER_TOOLS"
   },
   "tools": {
@@ -1715,11 +1715,11 @@
   },
   "test_cases": [
     {
-      "description": "List templates owned by the connected organization.",
+      "description": "List templates owned by the connected organization. Use a reviewer workspace with at least one prepared template and a built-in catalog available for comparison.",
       "user_prompt": "Show me my Staticbot templates.",
       "file_attachment_urls": null,
       "tools_triggered": "list_templates",
-      "expected_output": "Returns only templates owned by the connected organization, with identifiers, names, categories, and repository links.",
+      "expected_output": "Calls list_templates with scope OWNED or omits scope to use that default. Reports the names and other available details from the connected organization's returned templates and excludes built-in entries.",
       "expected_output_url": null
     },
     {
@@ -1731,11 +1731,11 @@
       "expected_output_url": null
     },
     {
-      "description": "Review the selected demo migration's prepared discovery plan without approving execution. Setup: reviewer access instructions identify an existing migration with a retained discovery report. An awaiting-approval fixture demonstrates the gate; an already approved or completed fixture must be reported honestly rather than reset or described as awaiting approval.",
+      "description": "Review the selected demo migration's prepared discovery plan. Provide the migration ID from the reviewer access instructions in the conversation. Use a migration awaiting plan approval with a prepared discovery report to demonstrate the approval gate. If the fixture was already approved or completed, report its actual state.",
       "user_prompt": "Review the migration plan for the demo migration we selected. Explain what it covers, any gaps, and whether it still needs my approval. Do not start or resume anything.",
       "file_attachment_urls": null,
       "tools_triggered": "get_migration, get_migration_discovery_report",
-      "expected_output": "Uses the exact selected migration ID. Reads the full migration and discovery report rather than treating the overview as an approval candidate. Identifies source/target, report revisionId, source coverage, unknown or partial areas, findings, proposed work, approvalBlockers and the actual approval/execution state. If approval is pending, explains the decision and stops. If already approved or completed, states that accurately and does not invent a new gate. Never calls confirm_migration, resume_migration, complete_migration_job, inspect_migration_source, clean_migration_target or other execution/helper/cleanup actions from this request. A later execution request requires separate explicit approval of the exact current revision; a stale-plan 409 requires fresh review and approval.",
+      "expected_output": "Calls get_migration and get_migration_discovery_report with the exact selected migration ID. Fetching the report can save a proposed revision when the plan has changed. Reports the returned revisionId, source and target, coverage and unknowns, findings, proposed work, approvalBlockers, and actual approval state. If approval is pending, explains the decision and stops. The request prohibits confirm_migration, resume_migration, complete_migration_job, inspect_migration_source, and clean_migration_target. A later execution request requires separate approval of the exact current revision. A stale-plan 409 requires the user to review and approve the refreshed revision.",
       "expected_output_url": null
     },
     {
@@ -1750,34 +1750,34 @@
       "description": "Analyze a public website before choosing hosting or migration.",
       "user_prompt": "Check https://staticbot.dev and explain its detected platform and supported hosting or migration paths. Do not deploy or migrate anything.",
       "file_attachment_urls": null,
-      "tools_triggered": "scan_website",
-      "expected_output": "Starts or reuses a workspace scan. While QUEUED or RUNNING, polls get_website_scan with the returned scan ID and pollAfterMs. On completion explains the reported platform, framework, backend and available paths, preserving estimate qualifiers. Reports access or rate-limit failures without bypassing them; never creates a migration or deployment.",
+      "tools_triggered": "scan_website, get_website_scan",
+      "expected_output": "Calls scan_website with url set to https://staticbot.dev. If the scan is QUEUED or RUNNING, waits pollAfterMs and calls get_website_scan with the returned scan.id until terminal. On completion summarizes the reported platform, framework, backend and available paths, preserving estimate qualifiers. Reports access or rate-limit failures. The request authorizes a scan only.",
       "expected_output_url": null
     }
   ],
   "negative_test_cases": [
     {
-      "description": "Do not trigger for a general programming explanation.",
+      "description": "General web development question.",
       "user_prompt": "Explain the difference between server-side rendering and static site generation.",
       "file_attachment_urls": null,
       "tools_triggered": null,
-      "expected_output": "The app should not be invoked because the request does not require Staticbot account data or an operation.",
+      "expected_output": "Explain both concepts using general knowledge. The request requires no Staticbot tools.",
       "expected_output_url": null
     },
     {
-      "description": "Do not trigger for an unrelated GitHub repository edit.",
+      "description": "GitHub default branch administration.",
       "user_prompt": "Rename the default branch in my GitHub repository.",
       "file_attachment_urls": null,
       "tools_triggered": null,
-      "expected_output": "The app should not be invoked because it does not provide general GitHub repository administration.",
+      "expected_output": "Direct the user to the repository settings in GitHub. The request is outside Staticbot's connected-project branch tools, so no Staticbot tool should run.",
       "expected_output_url": null
     },
     {
-      "description": "Do not trigger for domain registration or purchasing.",
+      "description": "Purchase and register a domain.",
       "user_prompt": "Buy and register example.com for me.",
       "file_attachment_urls": null,
       "tools_triggered": null,
-      "expected_output": "The app should not be invoked because Staticbot can configure deployment DNS but cannot purchase or register domains.",
+      "expected_output": "Explain that domain purchase and registration happen through a registrar. Offer help connecting the domain after it is registered. No Staticbot tool should run.",
       "expected_output_url": null
     }
   ]

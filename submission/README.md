@@ -1,5 +1,36 @@
 # ChatGPT remote submission
 
+## Version 1.8.8 resubmission draft
+
+Run `npm run pack:chatgpt` to create `artifacts/chatgpt/staticbot-1.8.8.zip`. It uses the
+existing `staticbot` identity and OAuth client, the 512 × 512 icon, four public listing links,
+eight skills, five positive and three negative cases, and release notes. The listing describes
+deployment, publishing, data writes and deletion, access changes, and costs. The hosted
+connection uses OAuth. The optional direct REST API skill requires a local shell and API key.
+
+The local suite matches all 142 tool definitions and their annotations against the review
+inventory. On 2026-12-09 the public listing pages, hosted health and readiness, MCP bearer
+challenge, advertised OAuth metadata, and the draft's domain proof passed preflight. The OpenAI
+client reached the expected sign-in gate with the configured callback, full scopes, and S256.
+The portal's discovery returned the same 142 tool names. The eight ChatGPT cases still need a
+rehearsal with the reviewer account.
+
+Use the dedicated reviewer account and demo workspace. Record the template list, the selected
+deployment and its DNS status, the migration report and approval status, then the preview
+inspection and separately confirmed build. Show the returned preview URL and verification
+evidence. Include the website analysis and the unsupported domain-purchase example. The local
+rehearsal file has the full walkthrough. Verify playback from a signed-out browser before
+adding the recording URL under `review.demo_recording_url` or in Review details.
+
+The publisher confirmed uploading version `1.8.8` on 2026-12-09 to the
+[BITFICTION submission](https://platform.openai.com/plugins/manage/plugin_asdk_app_6ae3b22b73dc8191b2830ef4b1770d7d).
+The portal check before upload showed an authorized MCP connection and verified domain. It also
+showed a missing walkthrough video and a non-blocking privacy policy assessment notice. The
+first rescan discovered the tool inventory, then reported **Scan could not finish**. A retry was
+running at handoff. Confirm the review information, latest scan result, and case rehearsal for
+the uploaded version. The ZIP leaves country targeting and commerce selections to the saved
+submission.
+
 ## Public and private material
 
 Keep shared setup instructions and the remote MCP configuration in this tracked directory.
@@ -54,7 +85,7 @@ The builder uses the current listing and version from `.codex-plugin/plugin.json
 converts the draft review cases from `chatgpt-app-submission.json`, and includes
 the Staticbot icon, tracked skill files and the license. It changes the submission category to the
 portal's `Developer Tools` title. The local stdio configuration stays in `.mcp.json`.
-The [current unpublished draft](https://platform.openai.com/plugins/manage/plugin_asdk_app_6ae3b22b73dc8191b2830ef4b1770d7d)
+The [historical draft](https://platform.openai.com/plugins/manage/plugin_asdk_app_6ae3b22b73dc8191b2830ef4b1770d7d)
 accepted this portable package on 2026-10-29, including the remote OAuth settings
 and seven skills. Upload subsequent versions to this draft using internal name
 `staticbot`. The old legacy draft rejected both a changed internal name and the

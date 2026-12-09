@@ -39,7 +39,20 @@ for (const test of submission.test_cases) {
   }
 }
 const { skills, mcpServers, interface: listing, ...metadata } = source;
-assert.equal(new URL(listing.supportURL).protocol, "https:");
+const directoryListing = {
+  ...listing,
+  category: "Developer Tools",
+  longDescription: submission.app_info.description,
+  websiteURL: source.homepage,
+};
+for (const field of ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"]) {
+  const value = directoryListing[field];
+  const url = new URL(value);
+  assert(url.protocol === "https:" && !url.username && !url.password && value.length <= 1_024,
+    `${field} must be a public HTTPS URL`);
+}
+assert(directoryListing.longDescription.trim() && directoryListing.longDescription.length <= 4_000,
+  "longDescription must fit 4,000 characters");
 const icon = "assets/staticbot-icon.png";
 for (const field of ["logo", "composerIcon"]) {
   assert.equal(listing[field], `./${icon}`, `${field} must reference the packaged app icon`);
@@ -49,15 +62,20 @@ const manifest = {
   ...metadata,
   extensions: {
     "com.openai": {
-      interface: { ...listing, category: "Developer Tools" },
+      interface: directoryListing,
       review: {
+        prompts: submission.test_cases.map(({ user_prompt }) => user_prompt),
+        commerce_description: "Optional AI bug diagnosis, merge help, and repair previews can spend Staticbot credits with user approval. Provisioning can incur charges on connected cloud accounts. Subscription and credit purchases are managed through Staticbot billing.",
         test_cases: {
           positive: submission.test_cases.map(convertCase),
-          negative: submission.negative_test_cases.map(convertCase),
+          negative: submission.negative_test_cases.map(({ description, user_prompt, expected_output }) => ({
+            description: `${description} ${expected_output}`,
+            prompt: user_prompt,
+          })),
         },
       },
       publication: {
-        release_notes: "Initial directory submission for Staticbot hosting, migrations, and Continuous Sync. Review examples cover workspace discovery, deployment and DNS inspection, migration-plan review without execution, a confirmed connected-project preview build, and public website analysis.",
+        release_notes: "This version includes guided migration, workspace domain lookup, reviewed bug reports and repair previews, sync approvals tied to the exact reviewed run, and confirmed restoration of earlier backend functions. The listing explains publishing, data changes, access changes and costs. The review cases cover template discovery, deployment and DNS inspection, migration plan review, a confirmed preview build and public website analysis.",
       },
     },
   },
@@ -86,7 +104,8 @@ try {
   execFileSync("zip", ["-q", "-X", archive, "plugin.json", "mcp.json", ...packagedFiles],
     { cwd: staging });
   console.log(`Remote OAuth draft ZIP: ${archive}`);
-  console.log(`Includes ${skillFiles.length} tracked skill files and 5 positive / 3 negative draft cases.`);
+  const skillCount = skillFiles.filter((name) => name.endsWith("/SKILL.md")).length;
+  console.log(`Includes ${skillCount} skills and 5 positive / 3 negative draft cases.`);
   console.log("Reviewer fixtures, video, and live tool scan still need verification.");
 } finally {
   await rm(staging, { recursive: true, force: true });

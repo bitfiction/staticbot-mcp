@@ -24,6 +24,7 @@ try {
   for (const tool of tools) {
     const declared = submission.tools[tool.name];
     for (const hint of ["readOnlyHint", "openWorldHint", "destructiveHint"]) {
+      assert.equal(typeof tool.annotations?.[hint], "boolean", `${tool.name}.${hint} must be a boolean`);
       assert.equal(declared.annotations[hint], tool.annotations[hint], `${tool.name}.${hint} drifted`);
     }
     for (const key of ["read_only_justification", "open_world_justification", "destructive_justification"]) {

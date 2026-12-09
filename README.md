@@ -44,6 +44,16 @@ codex plugin add staticbot@staticbot
 
 Restart the ChatGPT desktop app or Codex after adding the marketplace if Staticbot does not appear immediately. This preview plugin uses the local MCP transport, so set `STATICBOT_API_KEY` in the environment that launches the app.
 
+### Codex reports `url is not supported for stdio`
+
+Codex merges same-named MCP entries across trusted project and user configuration. A
+`[mcp_servers.staticbot]` entry with `command` in a project’s `.codex/config.toml` and a
+same-named entry with `url` in `~/.codex/config.toml` produce one invalid server definition.
+Keep one transport per server name. If you have an authorized hosted connection as well
+as a local one, give the hosted entry a distinct name such as `staticbot-hosted`. That
+resolves configuration loading. Hosted sign-in still requires a callback registered for
+the client you use. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli#configure-with-configtoml)
+
 ## Install as a Claude Code plugin
 
 Claude Code does not require Staticbot to be accepted into a central plugin registry. Add the self-hosted marketplace directly from this GitHub repository, then install the plugin:

@@ -165,6 +165,8 @@ Since the previous feature batch, V1/MCP also gained:
 - `switch_connected_project_migration_backend`: explicitly switch a project's backend to a completed
   migration of the same app, with confirmation and backend eligibility checks.
 - `refresh_platform_update`: queue an update's read-only metadata refresh separately from installing it.
+- `restore_platform_update_functions`: undo a platform update's backend function rebuild (Restore previous
+  backend functions on the Updates tab): the earlier function files are committed back and redeployed.
 - `test_connection_credentials`: ask Google or Dropbox about a saved connection's OAuth client,
   using either the project or migration selector. No credential values enter or leave the tool;
   acceptance is not proof of a working redirect or end-user connection.

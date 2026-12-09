@@ -369,4 +369,19 @@ registerApiTool(server,
       { method: "POST", body: "{}" }),
     toText)
 );
+
+registerApiTool(server,
+  "restore_platform_update_functions",
+  "Restore the backend functions that ran before a platform update rebuilt them (for example the Base44 compatibility-layer upgrade). Use it only when the user asks to undo that rebuild. Available when the update's list_platform_updates entry has functionsRestore.available; otherwise functionsRestore.unavailableReason says why. First show the user functionsRestore.confirmation and get their explicit approval: it commits the earlier function files to Staticbot's branch and redeploys them on the live backend, without rebuilding. Secrets, project settings and the frontend part of the update stay as they are, and a function changed after the update is left alone. Returns the sync run to follow; the outcome is functionsRestore.last.",
+  {
+    id: z.string().uuid().describe("Connected project ID"),
+    updateId: z.string().min(1).describe("Update id from list_platform_updates whose functionsRestore.available is true"),
+  },
+  // Destructive: it replaces the code of deployed backend functions (with what ran before the update).
+  { title: "Restore previous backend functions", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  async ({ id, updateId }) => apiToolResult(
+    await apiFetch(`/api/v1/connected-projects/${id}/platform-updates/${encodeURIComponent(updateId)}/restore-functions`,
+      { method: "POST", body: "{}" }),
+    toText)
+);
 }

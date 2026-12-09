@@ -1256,6 +1256,18 @@
         "destructive_justification": "Installs nothing and keeps credentials and user connections; installing is a separate update."
       }
     },
+    "restore_platform_update_functions": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": true,
+        "destructiveHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Starts a sync run that commits the earlier function files and redeploys them.",
+        "open_world_justification": "Commits to Staticbot's branch in the customer's repository and deploys to the customer's Supabase project.",
+        "destructive_justification": "Replaces the code of deployed backend functions with what ran before the update; explicit user approval is required."
+      }
+    },
     "get_migration_source_recovery": {
       "annotations": {
         "readOnlyHint": true,

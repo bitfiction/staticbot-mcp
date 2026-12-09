@@ -43,10 +43,11 @@ In plain words, the tools can:
   on its domain; approve a release to production; apply Continuous Sync changes and platform updates
   to a live app and its database; and switch the live site between Staticbot's mirror branch and the
   builder's own branch. These change what the public sees at the app's address.
-- **Send changes to the user's connected accounts.**
+- **Send changes and messages to the user's accounts and other services.**
   - GitHub: push commits and branches to the user's repository (the migrated backend settings, sync
-    merges, the Staticbot mirror branch, and a temporary data-export function that a migration adds
-    and later removes), and create, reset or remove the repository's webhook.
+    merges, the Staticbot mirror branch, the earlier backend functions when a platform update's rebuild
+    is undone, and a temporary data-export function that a migration adds and later removes), and
+    create, reset or remove the repository's webhook.
   - Supabase: create a project in the user's Supabase organization; write the migrated schema, data,
     users, files, functions and settings into the target project; and change its sign-in URLs.
   - Cloudflare: write a deployment's DNS records into the user's Cloudflare zone, replacing records of
@@ -57,11 +58,18 @@ In plain words, the tools can:
     they do whatever the app's workflows do, such as sending email or calling other services.
   - Staticbot: file a bug report about an app and request a fix proposal, which Staticbot's team
     reviews before it is offered.
+  - Google and Dropbox: check the OAuth client saved for an app's Google or Dropbox connection by
+    sending it, with a deliberately invalid code, to that provider's token endpoint. Nothing changes
+    there, and the tool returns only whether the client was recognised.
+  - Notifications: some actions make Staticbot email the workspace owner or post to the Slack channel
+    they set up for notifications, for example when a cutover check finds changes in the old app, a
+    platform update is applied or waiting, or a sync run fails.
   - The web: scan a public website the user names, which fetches that site's pages.
 - **Delete.** Destroy a deployment's hosting, CDN and DNS records, which takes that site offline; abort
   a deployment; clean a migration target, which deletes its database objects, sign-in users and
-  sessions, or every Storage bucket and file; skip a pending sync change; and overwrite target records
-  with current builder values during a cutover copy. These cannot be undone, and their tool
+  sessions, or every Storage bucket and file; skip a pending sync change; overwrite target records
+  with current builder values during a cutover copy; and replace the backend functions a platform
+  update rebuilt with the ones that ran before it, redeployed on the live backend. These cannot be undone, and their tool
   descriptions say so.
 - **Spend.** Some tools spend the workspace's Staticbot AI credits and state the price before they
   run: an AI bug diagnosis (2 credits), an AI merge-conflict resolution (1 credit, charged only when

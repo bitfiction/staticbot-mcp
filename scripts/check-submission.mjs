@@ -16,6 +16,8 @@ try {
   const { tools } = await client.listTools();
   assert.deepEqual(Object.keys(submission.tools).sort(), tools.map(t => t.name).sort(),
     "submission tool inventory must match the runtime");
+  assert.equal(tools.find(tool => tool.name === "retry_sync_run")?.annotations?.destructiveHint, true,
+    "retrying a sync run can resume jobs that change live resources");
   const guide = await client.callTool({ name: "get_guided_migration_workflow", arguments: {} });
   assert.equal(guide.isError, undefined);
   assert.equal(guide.structuredContent.result, guide.content[0].text);

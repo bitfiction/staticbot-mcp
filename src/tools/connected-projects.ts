@@ -190,12 +190,15 @@ registerApiTool(server,
 
 registerApiTool(server,
   "retry_sync_run",
-  "Retry a connected-project sync run in FAILED status. Resets its failed jobs to PENDING and reopens the run. Use get_sync_run and get_sync_run_jobs first to explain the failure to the user.",
+  "Retry a connected-project sync run in FAILED status. Resets its failed jobs to PENDING and reopens the run. " +
+  "The resumed jobs can apply SQL to the target database, replace deployed functions, or publish a frontend update. " +
+  "Use get_sync_run and get_sync_run_jobs to explain the failure and what may change. Obtain explicit approval for this run before retrying. " +
+  "Existing review gates still apply. Poll get_sync_run for the outcome.",
   {
     projectId: z.string().uuid().describe("Connected project ID"),
     runId: z.string().uuid().describe("Failed sync run ID"),
   },
-  { title: "Retry sync run", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  { title: "Retry sync run", readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   async ({ projectId, runId }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${projectId}/sync-runs/${runId}/retry`, {
       method: "POST",

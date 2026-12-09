@@ -996,12 +996,12 @@
       "annotations": {
         "readOnlyHint": false,
         "openWorldHint": true,
-        "destructiveHint": false
+        "destructiveHint": true
       },
       "justifications": {
         "read_only_justification": "Resets failed sync jobs and reopens the run for another attempt.",
-        "open_world_justification": "The retried run can write changes to Supabase and the deployed frontend.",
-        "destructive_justification": "Only retries previously failed work and does not skip or delete it."
+        "open_world_justification": "The retried run can write to the connected Supabase project and hosting provider.",
+        "destructive_justification": "Resumed jobs may apply SQL changes, replace deployed functions, or publish a frontend update."
       }
     },
     "skip_sync_run": {

@@ -35,7 +35,7 @@ replace the source-freeze or final-copy phase gates below.
 
 ## State file
 
-Keep one file, `staticbot-live-migration.md`, in the working directory (do not commit it to the builder's repository). Start it from [assets/cutover-state.md](assets/cutover-state.md). Record every ID, timestamp, decision, probe result, and saved DNS record there as you go. On resume, read it first and continue from the last completed phase. It contains no secrets; never write keys into it.
+Keep one Markdown file named `staticbot-live-migration` in the working directory (do not commit it to the builder's repository). Start it from [assets/cutover-state.md](assets/cutover-state.md). Record every ID, timestamp, decision, probe result, and saved DNS record there as you go. On resume, read it first and continue from the last completed phase. It contains no secrets; never write keys into it.
 
 ## Phases
 

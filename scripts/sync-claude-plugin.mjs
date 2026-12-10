@@ -13,8 +13,19 @@
 // remote MCP server. The Codex-only agents/openai.yaml files are left out too. Other skills must refer
 // to the `staticbot` skill by name, never by a relative link, so they read correctly with or without it.
 //
+// The directory's review (2026-12-10) also matches words in every file: install, download and shell
+// commands, package managers, $VARIABLES, settings and agent file names, hook names, --options,
+// character codes, address-like code, web addresses and email addresses (allowed only in README.md and
+// in plugin.json / .mcp.json link fields), and links that are not plain [text](target). Skills name
+// other skills instead of linking into their folders, and point at the dashboard links the tools
+// return instead of hardcoding addresses. Lines only Codex and the root plugin need, such as the
+// direct-API fallback and the setup guides for other assistants, sit in a Markdown skill between
+//   <!-- claude-plugin: omit -->
+//   <!-- claude-plugin: end -->
+// (each on its own line); the copy leaves out both markers and everything between them.
+//
 // The bundle's version is checked by check-versions.mjs together with every other manifest.
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,10 +36,30 @@ const leftOut = (entry) => {
   const parts = entry.split(/[\\/]/);
   return parts.includes(".DS_Store") || parts[0] === "staticbot" || parts.at(-1) === "openai.yaml";
 };
+const OMIT_START = "<!-- claude-plugin: omit -->";
+const OMIT_END = "<!-- claude-plugin: end -->";
+// The bundle's copy of a canonical file: a Markdown file loses its omit blocks, anything else is copied as it is.
+const forClaude = (entry, bytes) => {
+  if (extname(entry) !== ".md") return bytes;
+  const kept = [];
+  let omitting = false;
+  for (const line of bytes.toString("utf8").split("\n")) {
+    if (line.trim() === OMIT_START) {
+      if (omitting) throw new Error(`skills/${entry}: ${OMIT_START} inside another omit block`);
+      omitting = true;
+    } else if (line.trim() === OMIT_END) {
+      if (!omitting) throw new Error(`skills/${entry}: ${OMIT_END} without ${OMIT_START}`);
+      omitting = false;
+    } else if (!omitting) kept.push(line);
+  }
+  if (omitting) throw new Error(`skills/${entry}: ${OMIT_START} without ${OMIT_END}`);
+  return Buffer.from(kept.join("\n"), "utf8");
+};
+const asIs = (entry, bytes) => bytes;
 const mirrors = [
-  { from: join(root, "skills"), to: join(bundle, "skills"), skip: leftOut },
+  { from: join(root, "skills"), to: join(bundle, "skills"), skip: leftOut, transform: forClaude },
   // The directory asks for the listing icon at .claude-plugin/icon.png; plugin.json `icon` names it.
-  { from: join(root, "assets/staticbot-icon.png"), to: join(bundle, ".claude-plugin/icon.png"), skip: () => false },
+  { from: join(root, "assets/staticbot-icon.png"), to: join(bundle, ".claude-plugin/icon.png"), skip: () => false, transform: asIs },
 ];
 
 const files = (path, skip = () => false) => {
@@ -51,7 +82,44 @@ for (const entry of files(bundle)) {
   else if (/STATICBOT_API_KEY|\$\{?[A-Z][A-Z0-9_]*(KEY|TOKEN|SECRET|PASSWORD)\b/.test(text)) {
     refused.push(`${entry}: reads a credential from the user's machine (write YOUR_ACCESS_TOKEN-style placeholders)`);
   }
-  else if (entry.startsWith(`skills${sep}`) && /\]\(\.\.\/staticbot\//.test(text)) refused.push(`${entry}: links into the left-out staticbot skill`);
+}
+
+// What the directory's word check flags (see the top of this file). Each rule says whether README.md
+// may hold it: web and email addresses may stay there, nothing else may.
+const flagged = [
+  { re: /https?:\/\/|\bmailto:|\b[\w-]+(?:\.[\w-]+)*\.(?:com|dev|app|io|net|org|ai|co|sh)\b/i, what: "a web address or bare domain", readme: true },
+  { re: /\b[\w.+-]+@[\w-]+\.[a-z]/i, what: "an email address", readme: true },
+  { re: /\binstall|\bdownload/i, what: "an install or download word" },
+  { re: /\b(?:curl|wget|dig|npm|npx|pnpm|yarn|pip|brew)\b|^```(?:bash|sh|shell|zsh|console)\b/m, what: "a shell command or package manager" },
+  { re: /\.mcp\.json|settings(?:\.local)?\.json|\.env\b|\bCLAUDE\.md|\bAGENTS\.md|\b(?:SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop|PreCompact)\b/,
+    what: "a settings or agent file name, or a hook name" },
+  { re: /\$\{?[A-Za-z_]/, what: "a shell or user_config variable" },
+  { re: /--[a-z]/, what: "something that reads as a --option" },
+  { re: /&#?\w+;/, what: "a character code" },
+  { re: /\b(?:window|document|location|process|Deno)\.\w|\bimport\.meta\b/, what: "code that reads as an address" },
+  { re: /\]\([^)]*\s[^)]*\)|\]\(</, what: "a link that is not plain [text](target)" },
+];
+const lineOf = (text, index) => text.slice(0, index).split("\n").length;
+for (const entry of files(bundle)) {
+  if (extname(entry) !== ".md") continue;
+  const text = readFileSync(join(bundle, entry), "utf8");
+  for (const { re, what, readme } of flagged) {
+    if (entry === "README.md" && readme) continue;
+    const match = re.exec(text);
+    if (match) refused.push(`${entry}:${lineOf(text, match.index)}: ${what} ("${match[0].trim()}")`);
+  }
+  if (text.includes(OMIT_START) || text.includes(OMIT_END)) refused.push(`${entry}: still holds a claude-plugin omit marker`);
+  if (!entry.startsWith(`skills${sep}`)) continue;
+  // A skill links only inside its own folder; another skill is named, not linked (the left-out
+  // staticbot skill included).
+  const skill = entry.split(sep).slice(0, 2).join(sep);
+  for (const match of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    const target = match[1].split("#")[0];
+    if (!target || /^[a-z]+:/i.test(target)) continue;
+    if (!join(dirname(entry), target).startsWith(skill + sep)) {
+      refused.push(`${entry}:${lineOf(text, match.index)}: links outside its skill (${match[1]}); name the skill instead`);
+    }
+  }
 }
 
 // Files written by hand in the bundle; everything else must come from a mirror.
@@ -74,13 +142,13 @@ for (const field of Object.keys(manifest)) {
 }
 
 const drift = strays.map((entry) => `extra ${relative(root, join(bundle, entry))}`);
-for (const { from, to, skip } of mirrors) {
+for (const { from, to, skip, transform } of mirrors) {
   const source = files(from, skip);
   const copy = files(to, (entry) => entry.split(/[\\/]/).includes(".DS_Store"));
   for (const entry of source) {
     const target = join(to, entry);
     if (!existsSync(target)) drift.push(`missing ${relative(root, target)}`);
-    else if (!readFileSync(join(from, entry)).equals(readFileSync(target))) drift.push(`differs ${relative(root, target)}`);
+    else if (!transform(entry, readFileSync(join(from, entry))).equals(readFileSync(target))) drift.push(`differs ${relative(root, target)}`);
   }
   for (const entry of copy) {
     if (!source.includes(entry)) drift.push(`extra ${relative(root, join(to, entry))}`);
@@ -102,10 +170,13 @@ if (process.argv.includes("--check")) {
   }
   console.log("Claude plugin bundle check passed: skills and icon match the canonical files, nothing the directory refuses");
 } else {
-  for (const { from, to, skip } of mirrors) {
+  for (const { from, to, skip, transform } of mirrors) {
     rmSync(to, { recursive: true, force: true });
-    mkdirSync(dirname(to), { recursive: true });
-    cpSync(from, to, { recursive: true, filter: (path) => !skip(relative(from, path)) });
+    for (const entry of files(from, skip)) {
+      const target = join(to, entry);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, transform(entry, readFileSync(join(from, entry))));
+    }
   }
   for (const entry of strays) rmSync(join(bundle, entry), { force: true });
   for (const dir of new Set(strays.map((entry) => entry.split(/[\\/]/)[0]))) {

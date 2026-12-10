@@ -5,13 +5,14 @@ description: Deploy a static, SPA, SSR, or full-stack web application with Stati
 
 # Deploy a Web App with Staticbot
 
-Use Staticbot MCP tools when available. If they are unavailable and the `staticbot` direct API skill is installed, read it before using its REST helper; otherwise ask the user to connect Staticbot.
+Use Staticbot MCP tools when available.
+Otherwise ask the user to connect Staticbot.
 
 ## Keep target selection inside Staticbot
 
 The repository is the input to Staticbot's hosting decision. Do not choose a provider from package names, framework familiarity, or the user's vague use of “cloud.”
 
-1. Call `get_account_status` first and follow its `pendingAction`: stop on `CONNECT_SOURCE_CONTROL`, and on `CHOOSE_PATH` confirm the user wants hosting rather than a migration (hosting leaves the app's backend untouched). Then resolve the repository before asking the user for its URL: call `list_source_repositories` with no arguments — it covers every connected GitHub and GitLab account. Private repositories are supported. Use an unambiguous match from the current client/project context; when several match, show each one's `sourceLabel` (the account it is hosted in) and ask. If nothing is connected, direct the user to `https://app.staticbot.dev/integrations`, then retry.
+1. Call `get_account_status` first and follow its `pendingAction`: stop on `CONNECT_SOURCE_CONTROL`, and on `CHOOSE_PATH` confirm the user wants hosting rather than a migration (hosting leaves the app's backend untouched). Then resolve the repository before asking the user for its URL: call `list_source_repositories` with no arguments — it covers every connected GitHub and GitLab account. Private repositories are supported. Use an unambiguous match from the current client/project context; when several match, show each one's `sourceLabel` (the account it is hosted in) and ask. If nothing is connected, send the user to the Integrations page of the Staticbot dashboard (the `url` of `get_account_status`'s `CONNECT_SOURCE_CONTROL` action), then retry.
 2. Reuse an existing template only when it represents the resolved repository and revision; otherwise call `create_template` so Staticbot scans the repo, passing the repository's own `integrationInstanceId` as `sourceControlIntegrationInstanceId`.
 3. Inspect the template's returned `hostingWorkload` and `isSsr` classification.
 4. Create the stack without inventing a deployment target. Staticbot selects `deploymentTarget` from its repo analysis and applies the `infrastructureOwnership` available for that flow.

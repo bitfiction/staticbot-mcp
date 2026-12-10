@@ -148,6 +148,17 @@ Other review rules we already meet:
   off the accepted list, or a skill linking into `../staticbot/`. Other
   skills name the `staticbot` skill instead of linking to it. Submitting also needs GitHub connected
   in the Claude organization itself; a connection made in another organization doesn't count.
+- The plugin's next review (2026-12-10, at 1.8.8) matched words in every file and asked to remove
+  install, download and shell commands, package manager names, `$VARIABLES`, settings and agent file
+  names (the README named `.mcp.json`), hook names, `--options`, character codes, address-like code,
+  and web and email addresses. Addresses may stay only in the README and in the link fields of
+  `plugin.json` and `.mcp.json`. The skills now name other skills instead of linking into their
+  folders, point at the dashboard links the tools return (`get_account_status`'s `url`,
+  `create_migration`'s Firebase page, `browserUrl`) instead of hardcoding addresses, and describe the
+  write-freeze probe and the DNS checks in words. Lines that only Codex and the root plugin need (the
+  direct-API fallback, the setup guides for other assistants) sit between
+  `<!-- claude-plugin: omit -->` and `<!-- claude-plugin: end -->`, and the sync leaves them out of
+  the copy. `--check` fails on every pattern above, so a skill edit cannot bring one back.
 - The icon is taken only at the first portal save or submission; changing it later does nothing.
 - The repository must be public before the listing goes live.
 - Why not submit the repository root: its plugin starts `npx` without a pinned version, which blocks

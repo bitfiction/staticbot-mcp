@@ -5,12 +5,12 @@ description: Base44-specific steps for a live cutover with live-migrate-ai-built
 
 # Live-Migrate a Base44 App
 
-Load [live-migrate-ai-built-app](../live-migrate-ai-built-app/SKILL.md) first; it owns the phases, gates, and domain switch. This skill fills in the Base44 parts. Everything below is done by the user in the Base44 dashboard. Base44 exposes no freeze API to Staticbot, so give exact steps and wait for confirmation.
+Load the `live-migrate-ai-built-app` skill first; it owns the phases, gates, and domain switch. This skill fills in the Base44 parts. Everything below is done by the user in the Base44 dashboard. Base44 exposes no freeze API to Staticbot, so give exact steps and wait for confirmation.
 
 ## Identify the source shape
 
 - **Native Base44** (`BASE44_NATIVE`): entities, auth, files, and functions live in Base44. Staticbot reads them through Base44's API, translates entity schemas and **entity security rules** into Supabase tables and RLS policies, and replaces the SDK with the Staticbot shim.
-- **Base44 on the user's own Supabase** (`BASE44_SUPABASE`): freeze the Supabase side with the [Lovable write-freeze reference](../live-migrate-lovable-app/references/write-freeze.md) (the SQL is plain Supabase), and freeze the Base44 functions and automations below as well.
+- **Base44 on the user's own Supabase** (`BASE44_SUPABASE`): freeze the Supabase side with the write-freeze reference of the `live-migrate-lovable-app` skill (the SQL is plain Supabase), and freeze the Base44 functions and automations below as well.
 
 ## Critical ordering: discovery before the freeze (native)
 
@@ -29,7 +29,7 @@ Rehearse this exact order in phase 2, including a data import while frozen, to p
 Fill one writer-table row per item. Test every probe with a **non-admin** test account; the app owner and admins may bypass rules.
 
 1. **Entity writes:** in each entity's security settings, restrict create, update, and delete to admins only (or nobody). Keep read rules unchanged. Save a screenshot or copy of the original rules for the undo.
-2. **Backend functions:** service-role code bypasses entity rules ([Base44 docs](https://docs.base44.com/developers/backend/resources/entities/security)). Disable or unpublish functions that write, or disable their callers (webhooks, payment callbacks). Arrange for providers to retry later instead of accepting and dropping events.
+2. **Backend functions:** service-role code bypasses entity rules (see entity security in Base44's developer docs). Disable or unpublish functions that write, or disable their callers (webhooks, payment callbacks). Arrange for providers to retry later instead of accepting and dropping events.
 3. **Automations:** pause scheduled and event-driven automations. Record which ones were active.
 4. **Sign-ups and profile changes:** switch the app to invite-only or private for the window if the plan allows. Otherwise record the freeze timestamp and check for users created after it before reopening.
 5. **Uploads:** covered by 1–2 when uploads are tied to entity records; test one anyway.
@@ -40,7 +40,7 @@ Undo in reverse order, from the saved originals: entity rules, functions, automa
 ## Maintenance
 
 - **A (default):** the maintenance page is a version of the production Staticbot stack; see the orchestrator's maintenance-versions reference. The default Base44 URL keeps serving the old app, which is why the freeze must hold.
-- **B:** ask the Base44 agent to replace the app with a static maintenance screen and publish it; this covers both URLs. Revert it in Base44 after the move.
+- **B:** ask Base44 to replace the app with a static maintenance screen and publish it; this covers both URLs. Revert it in Base44 after the move.
 
 ## Sign-in and other changes to announce
 

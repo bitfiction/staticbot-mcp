@@ -159,6 +159,9 @@ Other review rules we already meet:
   direct-API fallback, the setup guides for other assistants) sit between
   `<!-- claude-plugin: omit -->` and `<!-- claude-plugin: end -->`, and the sync leaves them out of
   the copy. `--check` fails on every pattern above, so a skill edit cannot bring one back.
+  The 1.8.9 review then flagged only `staticbot-live-migration.md` in prose, read as a domain under
+  `.md` (Moldova). File names inside `[text](target)` links passed, so `--check` now looks for
+  domain-like names outside links, `.md` included.
 - The icon is taken only at the first portal save or submission; changing it later does nothing.
 - The repository must be public before the listing goes live.
 - Why not submit the repository root: its plugin starts `npx` without a pinned version, which blocks

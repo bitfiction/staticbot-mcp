@@ -87,7 +87,11 @@ for (const entry of files(bundle)) {
 // What the directory's word check flags (see the top of this file). Each rule says whether README.md
 // may hold it: web and email addresses may stay there, nothing else may.
 const flagged = [
-  { re: /https?:\/\/|\bmailto:|\b[\w-]+(?:\.[\w-]+)*\.(?:com|dev|app|io|net|org|ai|co|sh)\b/i, what: "a web address or bare domain", readme: true },
+  // Checked on the text outside [text](target) links, which the 1.8.9 review passed with .md targets. A
+  // file name in prose is checked too: the same review flagged `staticbot-live-migration.md`, read as
+  // a domain under .md (Moldova).
+  { re: /https?:\/\/|\bmailto:|\b[\w-]+(?:\.[\w-]+)*\.(?:com|dev|app|io|net|org|ai|co|sh|md|me|ly|so|to|gg|tv|us|uk|de|cz|eu|info|xyz|cloud|site|page|run|tech|link|live)\b/i,
+    what: "a web address, bare domain or file name that reads as one", readme: true, prose: true },
   { re: /\b[\w.+-]+@[\w-]+\.[a-z]/i, what: "an email address", readme: true },
   { re: /\binstall|\bdownload/i, what: "an install or download word" },
   { re: /\b(?:curl|wget|dig|npm|npx|pnpm|yarn|pip|brew)\b|^```(?:bash|sh|shell|zsh|console)\b/m, what: "a shell command or package manager" },
@@ -103,9 +107,10 @@ const lineOf = (text, index) => text.slice(0, index).split("\n").length;
 for (const entry of files(bundle)) {
   if (extname(entry) !== ".md") continue;
   const text = readFileSync(join(bundle, entry), "utf8");
-  for (const { re, what, readme } of flagged) {
+  const prose = text.replace(/\[[^\]\n]*\]\([^)\n]*\)/g, (link) => " ".repeat(link.length));
+  for (const { re, what, readme, prose: outsideLinks } of flagged) {
     if (entry === "README.md" && readme) continue;
-    const match = re.exec(text);
+    const match = re.exec(outsideLinks ? prose : text);
     if (match) refused.push(`${entry}:${lineOf(text, match.index)}: ${what} ("${match[0].trim()}")`);
   }
   if (text.includes(OMIT_START) || text.includes(OMIT_END)) refused.push(`${entry}: still holds a claude-plugin omit marker`);

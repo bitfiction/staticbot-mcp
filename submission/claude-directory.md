@@ -12,10 +12,21 @@ listing, and Anthropic asks for both when a plugin uses a remote server:
 This is the Claude counterpart of the ChatGPT package in `README.md` here. Nothing in this file or in
 `plugins/staticbot/` is read by the ChatGPT builder or its submission check.
 
-State on 2026-12-06: neither listing has been submitted. Every tool carries a title (released in
-mcp 1.8.62). Every tool was run once through a claude.ai custom connector on 2026-12-06, which is what
-the portal's "every tool was run" confirmation asks for; the run log stays outside the repository.
-The OAuth client `staticbot-claude-directory` is live in prod (applied and verified 2026-12-05).
+State on 2026-12-10:
+
+- **Plugin: published.** Version 1.8.10 went live on 2026-12-10 and is listed in Claude Code, Cowork
+  and the Claude apps. Its icon is still waiting for its own review. It passed after the word-check
+  rounds at 1.8.8 and 1.8.9; see "Plugin bundle" below. The plugin's server is linked to the connector
+  listing.
+- **Connector: description updated, waiting on review.** It came back "Changes requested" on
+  2026-12-07. The description under "Connector description" below was pasted into the listing on
+  2026-12-09.
+
+Every tool carries a title (released in mcp 1.8.62). Every tool was run once through a claude.ai
+custom connector on 2026-12-06, which is what the portal's "every tool was run" confirmation asks for;
+the run log stays outside the repository. Three tools came later (`list_domains`, `get_domain`,
+`restore_platform_update_functions`): if the portal asks for that confirmation again, run each once
+first. The OAuth client `staticbot-claude-directory` is live in prod (applied and verified 2026-12-05).
 
 ## Connector listing
 
@@ -162,6 +173,15 @@ Other review rules we already meet:
   The 1.8.9 review then flagged only `staticbot-live-migration.md` in prose, read as a domain under
   `.md` (Moldova). File names inside `[text](target)` links passed, so `--check` now looks for
   domain-like names outside links, `.md` included.
+- How a version moves through the plugin page: the directory picks up a pushed commit as a new
+  version (check the **Versions** tab), **Submit latest version** sends it, and it goes Submitted →
+  Security scan → Approved → Published. A refused version shows "Needs changes" with "Directory policy
+  refused this version", naming up to five files but not the matching text. The page also says new
+  listings and updates can take up to an hour to show in the directory.
+- Under Content → Connectors the portal first showed the server as "Unregistered · Installs will ask
+  the user to trust this server", with **Register server** and **Link existing listing**. **Link
+  existing listing** pairs it with the connector listing, and that worked before the connector
+  listing was approved (2026-12-10). Neither button is in the directory docs.
 - The icon is taken only at the first portal save or submission; changing it later does nothing.
 - The repository must be public before the listing goes live.
 - Why not submit the repository root: its plugin starts `npx` without a pinned version, which blocks

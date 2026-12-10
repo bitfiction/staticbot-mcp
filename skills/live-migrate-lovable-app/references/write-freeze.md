@@ -39,14 +39,7 @@ commit;
 
 ## 3. Probe (expected: failure)
 
-Generate this for the user with `YOUR_PROJECT_URL` and `YOUR_ANON_KEY` replaced by the project URL and its publishable (anon) key, both public values. The user replaces `YOUR_ACCESS_TOKEN` with the access token of a signed-in **non-admin** test account from their browser session and runs it themselves:
-
-```bash
-curl -s -X PATCH "YOUR_PROJECT_URL/rest/v1/<table>?<owner_column>=eq.<test_user_id>" \
-  -H "apikey: YOUR_ANON_KEY" -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
-  -H "Content-Type: application/json" -H "Prefer: return=minimal" \
-  -d '{"<harmless_column>": "<same value it already has>"}'
-```
+Give the user a probe to run themselves: an HTTP `PATCH` to `YOUR_PROJECT_URL/rest/v1/<table>?<owner_column>=eq.<test_user_id>` with the headers `apikey: YOUR_ANON_KEY`, `Authorization: Bearer YOUR_ACCESS_TOKEN`, `Content-Type: application/json` and `Prefer: return=minimal`, and the body `{"<harmless_column>": "<same value it already has>"}`. Write it out as a ready-to-run command for the HTTP tool the user has, with `YOUR_PROJECT_URL` and `YOUR_ANON_KEY` replaced by the project URL and its publishable (anon) key, both public values. The user replaces `YOUR_ACCESS_TOKEN` with the access token of a signed-in **non-admin** test account from their browser session and runs it themselves.
 
 Choose a table and row the test user can normally update (for example their own profile). Run it once **before** the freeze and expect success (HTTP 204), then after it and expect `42501` / `permission denied for table`. An RLS message (`new row violates row-level security policy`) means the probe was invalid, not that the freeze works. Record both results.
 

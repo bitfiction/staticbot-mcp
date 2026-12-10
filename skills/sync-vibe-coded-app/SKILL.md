@@ -5,7 +5,11 @@ description: Keep a migrated Base44, Lovable, Bolt, Firebase, or Supabase applic
 
 # Sync a Vibe-Coded App
 
-Use Staticbot MCP tools when available. If they are unavailable and the `staticbot` direct API skill is installed, read it before using its REST helper; otherwise ask the user to connect Staticbot.
+Use Staticbot MCP tools when available.
+<!-- claude-plugin: omit -->
+If they are unavailable and the `staticbot` direct API skill is installed, read it before using its REST helper.
+<!-- claude-plugin: end -->
+Otherwise ask the user to connect Staticbot.
 
 Read [references/sync-workflow.md](references/sync-workflow.md) for the tool sequence.
 
@@ -20,7 +24,7 @@ Read [references/sync-workflow.md](references/sync-workflow.md) for the tool seq
 - Use `build_connected_project_preview` for an approved preview rebuild. `switch_connected_project_live_branch` cuts the cord: it stops mirror maintenance and can redeploy the live site from the builder branch. It is optional: launching and developing on the mirror branch is the recommended path. Explain that consequence before confirmation and preserve a partial switch/redeploy failure. Set `repositoryTakeoverAcknowledged` only after the user confirms the repository is completely disconnected from the AI builder and the migrated changes are merged. A still-connected builder can push over the migration and break the hosted app.
 - Before webhook setup/reset/disable, inspect the shared repository scope and show affected projects/templates. Confirm that scope and forward its exact repository configuration ID. Secrets remain server-side; best-effort upstream deletion is not verified deletion.
 - Frontend changes deploy to the target already selected by Staticbot from repository analysis and project configuration. Do not replace it with an agent-chosen AWS or Cloudflare target.
-- App secrets: `get_app_secrets` with `connectedProjectId` lists, per environment, the secrets the app uses and which still need a value — names and states, never values. The user enters values on the project page (`browserUrl`); never ask for them in chat. A sync does not yet detect a secret that a synced change starts using: if a change reads a new key (`Deno.env.get`, `import.meta.env`, `process.env`), tell the user it must be added in Staticbot before that feature works. For a per-user account connection (Google, Dropbox) in state READY_TO_TEST, `test_connection_credentials` asks the provider whether it accepts the saved OAuth client; send the user to `browserUrl` to fix a REJECTED or MISSING answer.
+- App secrets: `get_app_secrets` with `connectedProjectId` lists, per environment, the secrets the app uses and which still need a value — names and states, never values. The user enters values on the project page (`browserUrl`); never ask for them in chat. A sync does not yet detect a secret that a synced change starts using: if a change reads a new environment variable, tell the user it must be added in Staticbot before that feature works. For a per-user account connection (Google, Dropbox) in state READY_TO_TEST, `test_connection_credentials` asks the provider whether it accepts the saved OAuth client; send the user to `browserUrl` to fix a REJECTED or MISSING answer.
 
 Poll at a moderate interval and stop at terminal status or a review gate. Finish with source/target versions, applied and skipped changes, frontend status/URL, and manual follow-up.
 

@@ -5,15 +5,14 @@ with Lovable, Base44, Bolt or Firebase to a Supabase project and hosting the cus
 a migrated app synchronized with later changes in the original builder. This plugin gives Claude the
 Staticbot tools and the skills that teach Claude how to run those workflows safely.
 
-## Install
+## Getting started
 
-In Claude, open **Customize → Plugins**, find Staticbot in the directory and add it; in Claude Code,
-run `/plugin directory`. Then connect the Staticbot connector from the plugin's page and sign in to
-your Staticbot account.
+After adding the plugin, connect the Staticbot connector from the plugin's page and sign in to your
+Staticbot account.
 
 ## What the plugin contains
 
-- **The Staticbot connector** (`.mcp.json`): Staticbot's hosted MCP server at
+- **The Staticbot connector**: Staticbot's hosted MCP server at
   `https://mcp.staticbot.dev/mcp`. This is the same server as the Staticbot connector in the Claude
   directory, so someone with both sees one set of tools. Connecting it opens Staticbot's sign-in page
   (`app.staticbot.dev`), where the user signs in and approves read and write access to their own
@@ -89,8 +88,8 @@ In plain words, the tools can:
   results and confirmed it; choice gates, rollbacks, platform updates and destructive sync changes
   wait for the user. No tool accepts passwords, API keys or other credentials; the user enters those
   in the Staticbot dashboard.
-- The plugin contains only Markdown skills and the connector address. It installs, downloads and runs
-  nothing on the user's computer, and reads no keys or files from it.
+- The plugin contains only Markdown skills and the connector address. Nothing in it runs on the
+  user's computer, and it reads no keys or files from there.
 
 ## Privacy, terms and support
 
@@ -102,5 +101,6 @@ In plain words, the tools can:
 ## Source
 
 This folder is generated from the [staticbot-mcp](https://github.com/bitfiction/staticbot-mcp)
-repository: the skills are copied from its `skills/` folder by `npm run sync:claude-plugin`, all but
-the direct-API skill, which needs a local API key. Edit them there, not here. Licensed under MIT.
+repository. Its sync script copies the skills from its `skills/` folder, all but the direct-API skill,
+which needs a local API key, and leaves out the lines only other assistants need. Edit the skills
+there, not here. Licensed under MIT.

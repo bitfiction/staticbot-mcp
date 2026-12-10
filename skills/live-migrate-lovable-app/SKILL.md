@@ -5,11 +5,11 @@ description: Lovable-specific steps for a live cutover with live-migrate-ai-buil
 
 # Live-Migrate a Lovable App
 
-Load [live-migrate-ai-built-app](../live-migrate-ai-built-app/SKILL.md) first; it owns the phases, gates, and domain switch. This skill fills in the Lovable parts.
+Load the `live-migrate-ai-built-app` skill first; it owns the phases, gates, and domain switch. This skill fills in the Lovable parts.
 
 ## Identify the source shape
 
-- **Lovable Cloud** (`LOVABLE_SUPABASE`, backend managed by Lovable): the user has no direct database credentials. SQL reaches the database through Lovable, either through the Lovable agent (which commits a migration file to the repository) or a SQL runner if the project offers one.
+- **Lovable Cloud** (`LOVABLE_SUPABASE`, backend managed by Lovable): the user has no direct database credentials. SQL reaches the database through Lovable, either through Lovable's chat (which commits a migration file to the repository) or a SQL runner if the project offers one.
 - **Lovable app on the user's own Supabase project:** the user has the Supabase dashboard (SQL editor, auth settings, cron). If migrating this backend, explicitly select its Supabase connection as `sourceIntegrationInstanceId`, separately from the target connection; projects must differ even when both belong to one integration. Lovable Cloud has no source Management API connection and must not borrow the target connection. If that backend is staying, this is a frontend and domain move only: skip the freeze and final copy and use the runbook's domain phases.
 
 ## Final-copy path
@@ -25,7 +25,7 @@ Read [references/write-freeze.md](references/write-freeze.md). In short:
 3. Auth is not covered by table privileges. Disable new sign-ups in Lovable Cloud's authentication settings if available; otherwise record the freeze timestamp and, before reopening, check the source for users created after it.
 4. Prove it with the probe in the reference. A write that normally succeeds for a signed-in test user must now fail with `permission denied`.
 
-**Where the SQL runs matters.** If it goes through the Lovable agent, a migration file lands in the repository. On the replay path the final migration then replays the freeze into the target, and later Continuous Sync sees it as history. Prefer a SQL runner that does not commit to the repository. When the agent path is the only one, record the freeze commit SHA in the state file and always run the target repair below.
+**Where the SQL runs matters.** If it goes through Lovable's chat, a migration file lands in the repository. On the replay path the final migration then replays the freeze into the target, and later Continuous Sync sees it as history. Prefer a SQL runner that does not commit to the repository. When the chat path is the only one, record the freeze commit SHA in the state file and always run the target repair below.
 
 ## Target repair after the final copy (always)
 
@@ -33,8 +33,8 @@ A database export taken after the freeze contains the freeze. After the final mi
 
 ## Maintenance
 
-- **A (default):** the maintenance page is a version of the production Staticbot stack; see the orchestrator's maintenance-versions reference. The `*.lovable.app` URL keeps serving the old app, which is why the freeze must hold.
-- **B:** ask the Lovable agent to replace the app with a static maintenance screen and publish it. This covers the custom domain and `*.lovable.app` at once. Afterwards, revert that commit in Lovable before resuming development so it never syncs to production.
+- **A (default):** the maintenance page is a version of the production Staticbot stack; see the orchestrator's maintenance-versions reference. The app's Lovable address keeps serving the old app, which is why the freeze must hold.
+- **B:** ask Lovable to replace the app with a static maintenance screen and publish it. This covers the custom domain and the Lovable address at once. Afterwards, revert that commit in Lovable before resuming development so it never syncs to production.
 
 ## Sign-in continuity
 

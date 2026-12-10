@@ -5,7 +5,11 @@ description: Migrate applications from Base44, Lovable, Bolt, or Firebase to cus
 
 # Migrate a Vibe-Coded App
 
-Use Staticbot MCP tools when available. If they are unavailable and the `staticbot` direct API skill is installed, read it before using its REST helper; otherwise ask the user to connect Staticbot.
+Use Staticbot MCP tools when available.
+<!-- claude-plugin: omit -->
+If they are unavailable and the `staticbot` direct API skill is installed, read it before using its REST helper.
+<!-- claude-plugin: end -->
+Otherwise ask the user to connect Staticbot.
 
 Read [references/migration-workflow.md](references/migration-workflow.md) for source-specific preparation and action routing.
 
@@ -18,7 +22,7 @@ Call `get_account_status` first. It reports what is connected and a `pendingActi
 
 A request to list repositories, templates, or integrations is not a request to migrate.
 
-When the app already has live users and the request is to switch production, move the domain, or plan a maintenance window, use [live-migrate-ai-built-app](../live-migrate-ai-built-app/SKILL.md). It runs this skill for the test and final migrations and adds the cutover around them.
+When the app already has live users and the request is to switch production, move the domain, or plan a maintenance window, use the `live-migrate-ai-built-app` skill. It runs this skill for the test and final migrations and adds the cutover around them.
 
 ## Preserve human control
 
@@ -55,5 +59,5 @@ Use `get_migration_overview` for routine status polling and respect its `pollAft
 Before drafting a request to Staticbot support for the user, check it against the scope instead of forwarding it as written:
 
 - Supported Migration (one migration) works from a run: failed jobs, the preview, the handoff. Help the user run first, with a test migration into an empty target that stops at each review, and bring questions about what that run did.
-- Guarantees or documentation before a run (exact outcomes, safeguard procedures, generated files, delivery dates), security, permission or tenant-isolation reviews of the app, app-specific test suites, changes to the app's own logic, project plans with owners and dates, itemized quotes, and working within the user's change-control process are Enterprise scope, priced per project. Point the user to `https://www.staticbot.dev/pricing#enterprise-migration` and do not present these as Supported Migration requests.
-- Full scope: `https://www.staticbot.dev/pricing#supported-migration-scope`.
+- Guarantees or documentation before a run (exact outcomes, safeguard procedures, generated files, delivery dates), security, permission or tenant-isolation reviews of the app, app-specific test suites, changes to the app's own logic, project plans with owners and dates, itemized quotes, and working within the user's change-control process are Enterprise scope, priced per project. Point the user to the Enterprise migration section of Staticbot's pricing page and do not present these as Supported Migration requests.
+- Full scope: the Supported Migration scope section of Staticbot's pricing page.

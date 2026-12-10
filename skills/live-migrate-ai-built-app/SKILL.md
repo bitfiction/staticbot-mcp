@@ -5,9 +5,12 @@ description: Move a live Lovable or Base44 app that already has users to custome
 
 # Live-Migrate an AI-Built App
 
-This skill orchestrates a **planned-downtime** cutover of a production app. The Staticbot migration itself is delegated to the sibling [migrate-vibe-coded-app](../migrate-vibe-coded-app/SKILL.md) skill and its `pendingAction` routing; deployment and DNS mechanics come from [deploy-web-app-with-staticbot](../deploy-web-app-with-staticbot/SKILL.md). Use Staticbot MCP tools when available, otherwise the `staticbot` direct API skill if it is installed.
+This skill orchestrates a **planned-downtime** cutover of a production app. The Staticbot migration itself is delegated to the sibling `migrate-vibe-coded-app` skill and its `pendingAction` routing; deployment and DNS mechanics come from the `deploy-web-app-with-staticbot` skill. Use Staticbot MCP tools when available.
+<!-- claude-plugin: omit -->
+Otherwise use the `staticbot` direct API skill if it is installed.
+<!-- claude-plugin: end -->
 
-Then load the builder sub-skill: [live-migrate-lovable-app](../live-migrate-lovable-app/SKILL.md) or [live-migrate-base44-app](../live-migrate-base44-app/SKILL.md). It owns the source write freeze, which differs completely between builders.
+Then load the builder sub-skill: `live-migrate-lovable-app` or `live-migrate-base44-app`. It owns the source write freeze, which differs completely between builders.
 
 ## What Staticbot does and what the operator does
 
@@ -59,4 +62,4 @@ A Staticbot stack locks its domain once its deployment exists, and a hostname ca
 
 ## Out of scope
 
-Zero-downtime moves (blue-green with CDC) are a custom Staticbot enterprise engagement: point the user to `https://www.staticbot.dev/pricing#enterprise-migration` instead of improvising replication. Bolt and Firebase sources have no live-cutover sub-skill yet; use the generic runbook and say that the freeze procedure must be worked out with the user.
+Zero-downtime moves (blue-green with CDC) are a custom Staticbot enterprise engagement: point the user to the Enterprise migration section of Staticbot's pricing page instead of improvising replication. Bolt and Firebase sources have no live-cutover sub-skill yet; use the generic runbook and say that the freeze procedure must be worked out with the user.

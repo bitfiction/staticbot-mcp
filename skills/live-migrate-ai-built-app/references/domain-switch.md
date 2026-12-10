@@ -33,6 +33,6 @@ The domain currently points at the builder (Lovable or Base44 custom-domain reco
 
 ## Checks after each flip
 
-- `dig +short <domain>` (or the user's DNS tool) returns the new routing target from a public resolver.
-- `curl -sI https://<domain>` returns a valid response and a certificate for the domain.
+- A DNS lookup of the domain through a public resolver returns the new routing target.
+- An HTTPS request to the domain returns a valid response and a certificate for the domain.
 - For the app: the served bundle talks to the target Supabase URL (preview evidence wiring check, or open the browser network tab on the real domain).

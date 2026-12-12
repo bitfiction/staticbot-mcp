@@ -9,9 +9,9 @@
   "plugins": [
     {
       "name": "staticbot",
-      "source": "./",
+      "source": "./plugins/staticbot",
       "strict": true,
-      "description": "Deploy analyzed repositories, migrate vibe-coded apps, and keep customer-owned infrastructure synchronized with Staticbot.",
+      "description": "Deploy web apps, migrate Lovable, Base44, Bolt and Firebase apps to infrastructure you control, and keep them synchronized. Connects to Staticbot's hosted server; you sign in to your Staticbot account in the browser.",
       "author": {
         "name": "BITFICTION, s.r.o.",
         "email": "hello@staticbot.dev"
@@ -25,6 +25,26 @@
         "migration",
         "continuous-sync",
         "vendor-lock-in"
+      ]
+    },
+    {
+      "name": "staticbot-local",
+      "source": "./",
+      "strict": true,
+      "description": "The same Staticbot tools and skills, run on your machine with a Staticbot API key (STATICBOT_API_KEY) instead of a browser sign-in. Also carries the direct REST API skill.",
+      "author": {
+        "name": "BITFICTION, s.r.o.",
+        "email": "hello@staticbot.dev"
+      },
+      "homepage": "https://www.staticbot.dev/platform/mcp-server",
+      "repository": "https://github.com/bitfiction/staticbot-mcp",
+      "license": "MIT",
+      "keywords": [
+        "staticbot",
+        "deployment",
+        "migration",
+        "continuous-sync",
+        "api-key"
       ]
     }
   ]

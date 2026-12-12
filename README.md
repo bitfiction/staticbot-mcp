@@ -2,11 +2,22 @@
 
 Give Codex, Claude, Cursor, and other MCP-compatible agents safe access to [Staticbot](https://www.staticbot.dev). The server exposes typed tools for deploying websites, migrating application backends, and operating continuous sync while Staticbot keeps credentials and long-running workflow state outside the model context.
 
+## Set up a coding agent
+
+Paste this into your coding agent:
+
+```text
+Set up Staticbot in this coding agent using the guide at https://github.com/bitfiction/staticbot-mcp/blob/main/INSTALL.md. Install the Staticbot plugin, then start the Staticbot sign-in so I can approve it in my browser.
+```
+
+[INSTALL.md](INSTALL.md) has a section for each agent. Claude Code signs in through the browser;
+Codex and other agents use a Staticbot API key for now.
+
 ## Two ways to connect
 
 **Connect the hosted server.** ChatGPT and Claude chat use Staticbot's
-[registered OAuth clients](#hosted-oauth) at this endpoint; Lovable's Connectors screen registers
-itself.
+[registered OAuth clients](#hosted-oauth) at this endpoint, and so does the Claude Code plugin;
+Lovable's Connectors screen registers itself.
 
 ```text
 https://mcp.staticbot.dev/mcp
@@ -56,16 +67,35 @@ the client you use. [Codex MCP configuration](https://learn.chatgpt.com/docs/ext
 
 ## Install as a Claude Code plugin
 
-Claude Code does not require Staticbot to be accepted into a central plugin registry. Add the self-hosted marketplace directly from this GitHub repository, then install the plugin:
+Claude Code does not require Staticbot to be accepted into a central plugin registry. This repository's marketplace lists two variants of the plugin:
 
-```text
-/plugin marketplace add bitfiction/staticbot-mcp
-/plugin install staticbot@staticbot
+| Plugin | Connects to | Sign-in |
+| --- | --- | --- |
+| `staticbot@staticbot` | the hosted server, `https://mcp.staticbot.dev/mcp` | your Staticbot account, in the browser |
+| `staticbot-local@staticbot` | `@staticbot/mcp` started on your machine with `npx` | a Staticbot API key in `STATICBOT_API_KEY` |
+
+Install the hosted one and sign in:
+
+```bash
+claude plugin marketplace add bitfiction/staticbot-mcp
+claude plugin install staticbot@staticbot
+claude mcp login plugin:staticbot:staticbot
 ```
 
-Set `STATICBOT_API_KEY` in the environment that launches Claude Code. The plugin starts the published `@staticbot/mcp` package with `npx` and inherits that environment; `STATICBOT_API_URL` remains optional for self-hosted or local Staticbot APIs.
+The sign-in uses the registered `staticbot-claude-code` client and returns to
+`http://localhost:47821/callback`, so port 47821 must be free while you sign in. The hosted plugin is
+the same bundle as the Claude directory listing (`plugins/staticbot/`).
 
-The installed skills are namespaced by the plugin. For example, use `/staticbot:deploy-web-app-with-staticbot`, `/staticbot:migrate-vibe-coded-app`, `/staticbot:sync-vibe-coded-app`, or `/staticbot:live-migrate-ai-built-app`. Restart Claude Code or run `/reload-plugins` after installation if the plugin is not immediately available.
+`staticbot-local` runs the same tools with an API key and also carries the direct REST API skill. It
+starts the published `@staticbot/mcp` package with `npx` and inherits the environment that launched
+Claude Code; `STATICBOT_API_URL` remains optional for self-hosted or local Staticbot APIs. Install one
+variant, not both.
+
+**Installed `staticbot@staticbot` before 2026-12-12?** That name used to be the API-key plugin. After
+your next marketplace update it connects to the hosted server instead: sign in with the
+`claude mcp login` command above, or switch to `staticbot-local@staticbot` to keep using your API key.
+
+The installed skills are namespaced by the plugin. For example, use `/staticbot:deploy-web-app-with-staticbot`, `/staticbot:migrate-vibe-coded-app`, `/staticbot:sync-vibe-coded-app`, or `/staticbot:live-migrate-ai-built-app` (`/staticbot-local:…` for the local variant). Restart Claude Code or run `/reload-plugins` after installation if the plugin is not immediately available.
 
 ## Configure your MCP client directly
 
@@ -76,11 +106,13 @@ Add `https://mcp.staticbot.dev/mcp` to your chat app:
 - ChatGPT uses `staticbot-openai`. [ChatGPT setup](https://www.staticbot.dev/platform/connect/chatgpt)
 - Claude chat uses `staticbot-claude`. Leave Claude's automatic registration unselected. [Claude setup](https://www.staticbot.dev/platform/connect/claude)
 - Lovable needs no client ID: add an MCP server on its Connectors screen and keep OAuth. [Lovable setup](https://www.staticbot.dev/platform/mcp-server#lovable)
+- Claude Code uses `staticbot-claude-code` through the Staticbot plugin, which names the client and its
+  fixed callback port (47821). [Install the Claude Code plugin](#install-as-a-claude-code-plugin)
 
 Each client's callback URL must be registered with Staticbot. Automatic client registration is
 accepted only for Lovable's callback, so any other client that tries to register itself is
-refused. Use the local API-key setup below for clients that can run a local MCP process, including
-Codex and Claude Code. All guides: [MCP setup overview](https://www.staticbot.dev/platform/mcp-server#assistant-setup).
+refused. Use the local API-key setup below for other clients that can run a local MCP process,
+including Codex. All guides: [MCP setup overview](https://www.staticbot.dev/platform/mcp-server#assistant-setup).
 
 ### Local (API key)
 

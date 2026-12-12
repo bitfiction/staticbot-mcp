@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin.json",
-  "name": "staticbot",
+  "name": "staticbot-local",
   "version": "1.8.10",
-  "description": "Deploy analyzed repositories, migrate vibe-coded apps, and keep customer-owned infrastructure synchronized with Staticbot.",
+  "description": "Deploy analyzed repositories, migrate vibe-coded apps, and keep customer-owned infrastructure synchronized with Staticbot. Runs the Staticbot MCP server locally with a Staticbot API key (STATICBOT_API_KEY).",
   "author": {
     "name": "BITFICTION, s.r.o.",
     "email": "hello@staticbot.dev"

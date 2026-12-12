@@ -185,9 +185,10 @@ Other review rules we already meet:
 - The icon is taken only at the first portal save or submission; changing it later does nothing.
 - The repository must be public before the listing goes live.
 - Why not submit the repository root: its plugin starts `npx` without a pinned version, which blocks
-  in the directory, and it needs a local API key that claude.ai cannot provide. The root plugin stays
-  as it is for Claude Code users of our own marketplace (`/plugin marketplace add
-  bitfiction/staticbot-mcp`).
+  in the directory, and it needs a local API key that claude.ai cannot provide. Since 2026-12-12 our
+  own marketplace (`/plugin marketplace add bitfiction/staticbot-mcp`) lists this bundle as
+  `staticbot` (hosted server, browser sign-in) and the repository root as `staticbot-local` (API key),
+  so `INSTALL.md` can tell a coding agent to install the plugin and start the sign-in.
 
 ## Open questions
 

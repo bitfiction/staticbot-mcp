@@ -48,6 +48,13 @@
             "description" : "See the runtime OpenAPI specification."
           }
         }
+      },
+      "post" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
       }
     },
     "/api/v1/connected-projects/{id}" : {
@@ -665,6 +672,23 @@
       }
     },
     "/api/v1/deployments/{id}/worker-app-dns" : {
+      "parameters" : [ {
+        "name" : "id",
+        "in" : "path",
+        "required" : true,
+        "schema" : {
+          "type" : "string"
+        }
+      } ],
+      "get" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
+      }
+    },
+    "/api/v1/deployments/{id}/worker-logs" : {
       "parameters" : [ {
         "name" : "id",
         "in" : "path",
@@ -2535,6 +2559,23 @@
       }
     },
     "/api/v1/migrations/{id}/source-inspection" : {
+      "parameters" : [ {
+        "name" : "id",
+        "in" : "path",
+        "required" : true,
+        "schema" : {
+          "type" : "string"
+        }
+      } ],
+      "post" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
+      }
+    },
+    "/api/v1/migrations/{id}/target-db-url/provision" : {
       "parameters" : [ {
         "name" : "id",
         "in" : "path",

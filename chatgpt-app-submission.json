@@ -320,6 +320,18 @@
         "destructive_justification": "Does not delete, overwrite, or irreversibly alter data."
       }
     },
+    "get_deployment_runtime_logs": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only reads the deployed app's recent runtime log lines, with credentials redacted.",
+        "open_world_justification": "Queries Cloudflare Workers Observability for the deployment's Worker script.",
+        "destructive_justification": "Does not delete, overwrite, or irreversibly alter data."
+      }
+    },
     "update_auto_deploy_settings": {
       "annotations": {
         "readOnlyHint": false,
@@ -582,6 +594,18 @@
         "read_only_justification": "Only inspects the current target-cleanup eligibility, scope and confirmation requirements.",
         "open_world_justification": "Does not change a public website or an external system.",
         "destructive_justification": "Does not delete, replace, approve or execute customer resources."
+      }
+    },
+    "reconnect_migration_target_database": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": true,
+        "destructiveHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Stores a new connection for the migration's official-export restore.",
+        "open_world_justification": "Sets the target database password and reads its pooler address through the Supabase Management API.",
+        "destructive_justification": "Replaces the target database password, so other clients using the old password stop working; requires explicit confirmation."
       }
     },
     "clean_migration_target": {
@@ -1038,6 +1062,18 @@
         "read_only_justification": "Updates the connected project's private continuous-sync mode.",
         "open_world_justification": "Does not immediately synchronize or modify an external system.",
         "destructive_justification": "The sync mode can be changed again after user confirmation."
+      }
+    },
+    "enable_continuous_sync": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": true,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Sets up Continuous Sync on the migrated app's project, in the mode the user chose.",
+        "open_world_justification": "Automatic mode registers a push webhook on the user's GitHub repository.",
+        "destructive_justification": "Does not delete or overwrite data; later syncs follow the project's approval levels, which pause destructive SQL by default."
       }
     },
     "switch_connected_project_migration_backend": {

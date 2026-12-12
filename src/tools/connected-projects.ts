@@ -264,6 +264,32 @@ registerApiTool(server,
 );
 
 registerApiTool(server,
+  "enable_continuous_sync",
+  "Set up Continuous Sync for a migrated app: the migration's last step (get_migration pendingAction ENABLE_CONTINUOUS_SYNC). " +
+  "Each push to the user's AI builder (Lovable, Base44, …) is then replayed onto Staticbot's staticbot/live branch and the migrated " +
+  "backend. AUTOMATIC syncs on every push and registers the repository webhook; MANUAL syncs only when trigger_sync is called. " +
+  "The app's existing project is set up in place (one project per app), so this does not create a duplicate; the target " +
+  "credentials come from the migration and none are passed here. Once the project syncs, the migration's step completes by " +
+  "itself within a minute: poll get_migration_overview. If the user doesn't want sync, skip the step with skip_migration_job " +
+  "instead; the migration then finishes. When pendingAction.endpoint is the skip route, sync can't work for this migration and " +
+  "pendingAction.detail says why: don't call this tool.\n" +
+  "IMPORTANT: Ask the user whether they will keep building in their AI builder, and which mode, before calling. Never choose for them.",
+  {
+    migrationId: z.string().uuid().describe("The migration whose app should stay in sync with the builder"),
+    syncMode: z.enum(["AUTOMATIC", "MANUAL"]).describe("AUTOMATIC (every push) or MANUAL (only when triggered), as the user chose"),
+    confirmed: z.literal(true).describe("The user agreed to set up Continuous Sync in this mode"),
+  },
+  { title: "Enable Continuous Sync", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  async ({ migrationId, syncMode, confirmed }) => {
+    const data = await apiFetch(`/api/v1/connected-projects`, {
+      method: "POST",
+      body: JSON.stringify({ migrationId, syncMode, confirmed }),
+    });
+    return apiToolResult(data, toText);
+  }
+);
+
+registerApiTool(server,
   "set_connected_project_sync_approvals",
   "Change how much of a sync run a person reviews before it is applied. Frontend levels: AUTO_APPROVE (changes apply automatically, the default) or REVIEW_EVERY_CHANGE. Backend levels: AUTO_APPROVE_NON_DESTRUCTIVE (default: safe changes apply, destructive SQL pauses), REVIEW_EVERY_CHANGE, or AUTO_APPROVE_ALL (valid destructive SQL applies without a pause; invalid SQL, merge conflicts and database-access protections still apply). Either side asking for review holds the whole run. " +
   "Changing the levels alone never releases a sync that is already waiting: set resumeWaitingRun=true only after the user explicitly confirms they want to approve that waiting run now, and provide its expectedRunId. A changed run returns 409. IMPORTANT: Confirm the change with the user before calling this tool.",

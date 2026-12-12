@@ -171,6 +171,7 @@ Some steps advance by themselves, so treat an "already done" answer as success r
 ### Connected Projects and Continuous Sync
 
 - `GET /connected-projects` with optional `syncMode`
+- `POST /connected-projects` with `{"migrationId": …, "syncMode": "AUTOMATIC" | "MANUAL", "confirmed": true}` sets up Continuous Sync for a migrated app (the migration's `ENABLE_CONTINUOUS_SYNC` step)
 - `GET /connected-projects/{id}`
 - `POST /connected-projects/{id}/sync`
 - `GET /connected-projects/{id}/sync-runs`

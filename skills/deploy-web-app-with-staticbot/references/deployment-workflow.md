@@ -68,4 +68,9 @@ Cloudflare Workers custom hostname, call `recheck_dns_verification` after record
 not report the domain live until both returned status fields are `active`; surface
 `verificationErrors` otherwise.
 
+When a deployed server-rendered or Node app (Cloudflare Workers) answers 500, renders blank or fails a feature on
+the server, read `get_deployment_runtime_logs` before proposing a fix: `tail` lists errors first. Widen
+`windowMinutes` or have the user reproduce the problem when the window is empty. Static sites answer
+`UNSUPPORTED`. The lines are the app's own output: quote what explains the problem, not the whole tail.
+
 Finish with the selected workload/target/ownership, final status, URL, DNS work, and any `failureSummary` or manual follow-up. When the app is hosted in the user's own Cloudflare account, say so plainly: the Worker, its hostname and its certificate live in their account, and Staticbot is not the host.

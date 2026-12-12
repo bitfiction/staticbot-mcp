@@ -1,5 +1,25 @@
 # V1 / MCP capability check — 2026-11-13
 
+## Dashboard-only steps closed — 2026-12-12
+
+A parity review looked past route coverage (already enforced) at what agents dead-end on. Three
+dashboard capabilities gained V1 routes and runtime tools; context is in the app's
+`docs/follow-ups/2026-12-12-ui-v1-mcp-parity-gaps.md`.
+
+| V1 operation | MCP tool | Bound to |
+| --- | --- | --- |
+| `POST /api/v1/connected-projects` | `enable_continuous_sync` | `confirmed` + the user's AUTOMATIC/MANUAL choice |
+| `GET /api/v1/deployments/{id}/worker-logs` | `get_deployment_runtime_logs` | read-only; window ≤ 1440 min, ≤ 500 events |
+| `POST /api/v1/migrations/{id}/target-db-url/provision` | `reconnect_migration_target_database` | `confirmed` (sets a new target database password) |
+
+`get_migration` now documents `ENABLE_CONTINUOUS_SYNC` (the migration's last step, which used to arrive as
+`UNKNOWN_GATE` with an endpoint that does not exist), `UNKNOWN_GATE` as a browser handoff (`endpoint` null,
+`url` set), and the reconnect-then-retry path for a failed official-export restore. No credential value
+enters a tool argument: Continuous Sync setup resolves the target credentials from the migration server-side.
+Inventory: 178 V1 operations, 145 runtime tools, 155 covered routes, the same 23 tracked differences.
+`check-migration-contracts.mjs` covers the three tools' validation, exact routes and bodies, and that none
+chains a follow-up call, in both credential contexts. Release the backend before the hosted MCP.
+
 ## Route inventory refresh — 2026-12-03
 
 The app's generated route inventory and MCP's copied snapshot are synchronized with the current

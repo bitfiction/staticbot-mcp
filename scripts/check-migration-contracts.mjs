@@ -309,6 +309,44 @@ try {
         assert.deepEqual(JSON.parse(requests.at(-1).body), params,
           "same/different source integrations pass through; Lovable Cloud must not inherit target access");
       }
+      // The migration's last step, a failed restore's repair and a deployment's runtime logs
+      // (2026-12-12 parity batch): explicit consent, exact routes, nothing chained afterwards.
+      assert.equal(descriptor("enable_continuous_sync").annotations.readOnlyHint, false);
+      assert.equal(descriptor("reconnect_migration_target_database").annotations.destructiveHint, true);
+      assert.equal(descriptor("get_deployment_runtime_logs").annotations.readOnlyHint, true);
+      assert.match(descriptor("get_migration").description, /ENABLE_CONTINUOUS_SYNC/);
+      assert.match(descriptor("get_migration").description, /UNKNOWN_GATE/);
+      const deploymentId = "00000000-0000-4000-8000-000000000110";
+      const beforeUnconfirmed = requests.length;
+      for (const args of [{ migrationId, syncMode: "AUTOMATIC" }, { migrationId, syncMode: "AUTOMATIC", confirmed: false },
+        { migrationId, syncMode: "PAUSED", confirmed: true }]) {
+        assert.equal((await call("enable_continuous_sync", args)).isError, true);
+      }
+      for (const args of [{ migrationId }, { migrationId, confirmed: false }]) {
+        assert.equal((await call("reconnect_migration_target_database", args)).isError, true);
+      }
+      for (const args of [{ id: deploymentId, windowMinutes: 0 }, { id: deploymentId, limit: 501 }]) {
+        assert.equal((await call("get_deployment_runtime_logs", args)).isError, true);
+      }
+      assert.equal(requests.length, beforeUnconfirmed, `${name}: unconfirmed or out-of-range calls must never reach the API`);
+      const beforeSync = requests.length;
+      await ok("enable_continuous_sync", { migrationId, syncMode: "MANUAL", confirmed: true });
+      assert.equal(requests.length, beforeSync + 1, "setting up sync must not trigger a sync or complete the step");
+      assert.equal(requests.at(-1).method, "POST");
+      assert.equal(requests.at(-1).url, "/api/v1/connected-projects");
+      assert.deepEqual(JSON.parse(requests.at(-1).body), { migrationId, syncMode: "MANUAL", confirmed: true });
+      const beforeReconnect = requests.length;
+      await ok("reconnect_migration_target_database", { migrationId, confirmed: true });
+      assert.equal(requests.length, beforeReconnect + 1, "reconnecting must not retry the restore by itself");
+      assert.equal(requests.at(-1).method, "POST");
+      assert.equal(requests.at(-1).url, `${rootPath}/target-db-url/provision`);
+      assert.deepEqual(JSON.parse(requests.at(-1).body), { confirmed: true });
+      await ok("get_deployment_runtime_logs", { id: deploymentId });
+      assert.equal(requests.at(-1).method, "GET");
+      assert.equal(requests.at(-1).url, `/api/v1/deployments/${deploymentId}/worker-logs`);
+      await ok("get_deployment_runtime_logs", { id: deploymentId, windowMinutes: 60, limit: 200 });
+      assert.equal(requests.at(-1).url, `/api/v1/deployments/${deploymentId}/worker-logs?windowMinutes=60&limit=200`);
+
       await assert.rejects(() => context.apiFetch("/malformed-json"), SyntaxError,
         "ordinary JSON must not silently turn into text");
       assert.equal(await context.apiFetch("/empty-text", { responseType: "text" }), "");

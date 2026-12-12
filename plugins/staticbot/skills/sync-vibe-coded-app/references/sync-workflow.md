@@ -1,5 +1,6 @@
 # Continuous Sync Workflow
 
+0. Setting sync up for a migrated app (the migration's `ENABLE_CONTINUOUS_SYNC` step, or a project whose `syncMode` is `NONE`): ask AUTOMATIC or MANUAL, then call `enable_continuous_sync` with the migration ID and `confirmed: true`. It sets up the app's existing project; the target credentials come from the migration. A refusal names the reason (already set up, linked to another migration, no service-role key) — relay it.
 1. Use `list_connected_projects` to resolve the project, then `get_connected_project` for its current mode and linkage.
 2. Use `list_sync_runs` to avoid duplicating an active run.
 3. Call `trigger_sync` only when authorized. Omit `commitSha` for the configured branch tip; otherwise use the exact user-requested or Staticbot-returned commit.

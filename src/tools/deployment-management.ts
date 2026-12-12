@@ -13,6 +13,31 @@ export function registerDeploymentManagementTools(server: McpServer, { apiFetch,
 // ─── Deployment management ─────────────────────────────────────────────
 
 registerApiTool(server,
+  "get_deployment_runtime_logs",
+  "Read what a deployed app logged while serving requests: console output, uncaught exceptions and failed invocations of a " +
+  "Cloudflare Workers deployment (server-rendered apps, Node/Express servers on Workers). Use it when the live site or a " +
+  "preview answers 500, renders blank, or a feature fails on the server — before guessing at a fix. `tail` lists errors first. " +
+  "`status`: AVAILABLE (events can still be empty: nothing logged in the window — widen windowMinutes or have the user " +
+  "reproduce the problem first), UNSUPPORTED (static sites on S3/CloudFront have no runtime; some customer-owned Cloudflare " +
+  "accounts too), NOT_CONFIGURED or UNAVAILABLE; `note` says why. Credentials are redacted, but the lines are the app's own " +
+  "output and can contain its users' data: quote the lines that explain the problem, not the whole tail. Read-only.",
+  {
+    id: z.string().uuid().describe("Deployment ID (get_deployment, a project's deploymentId, or a preview deployment)"),
+    windowMinutes: z.number().int().min(1).max(1440).optional().describe("How far back to read, in minutes (default 15, max 1440)"),
+    limit: z.number().int().min(1).max(500).optional().describe("Most events to return (default 100, max 500)"),
+  },
+  { title: "Get deployment runtime logs", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+  async ({ id, windowMinutes, limit }) => {
+    const query = new URLSearchParams();
+    if (windowMinutes !== undefined) query.set("windowMinutes", String(windowMinutes));
+    if (limit !== undefined) query.set("limit", String(limit));
+    const qs = query.toString();
+    const data = await apiFetch(`/api/v1/deployments/${id}/worker-logs${qs ? `?${qs}` : ""}`);
+    return apiToolResult(data, toText);
+  }
+);
+
+registerApiTool(server,
   "get_auto_deploy_settings",
   "Get the automatic-update flags for a deployment. `autoDeployLatestWebsite` controls whether a new website template version is deployed automatically; `autoDeployLatestInfra` is reserved for infrastructure updates.",
   {

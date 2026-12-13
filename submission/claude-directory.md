@@ -173,6 +173,14 @@ Other review rules we already meet:
   The 1.8.9 review then flagged only `staticbot-live-migration.md` in prose, read as a domain under
   `.md` (Moldova). File names inside `[text](target)` links passed, so `--check` now looks for
   domain-like names outside links, `.md` included.
+- The 1.8.11 review (2026-12-13, at `46531ef`) refused the version for the code blocks in
+  `live-migrate-ai-built-app/assets/maintenance-page.md` and `live-migrate-lovable-app/references/write-freeze.md`,
+  although neither file had changed since 1.8.10, which passed with them. The policy text says an
+  update that changes the text of a plugin holding a code block is not accepted automatically, so any
+  edit anywhere in the bundle would have been refused while those blocks were there. Both files now describe
+  the page and the SQL in words, and the exact markup and SQL sit in omit blocks for Codex and the root
+  plugin. `--check` fails on a code fence in any bundle file. The same review waived "May use a credential
+  from the user's machine" for that version.
 - How a version moves through the plugin page: the directory picks up a pushed commit as a new
   version (check the **Versions** tab), **Submit latest version** sends it, and it goes Submitted →
   Security scan → Approved → Published. A refused version shows "Needs changes" with "Directory policy

@@ -24,6 +24,11 @@
 //   <!-- claude-plugin: end -->
 // (each on its own line); the copy leaves out both markers and everything between them.
 //
+// The 1.8.11 review (2026-12-13) refused the version for the code blocks in two skill files that had
+// not changed since 1.8.10: an update that changes any text of a plugin holding a code block is not
+// accepted automatically. The bundle therefore holds no code block at all; a skill describes in words
+// what the code does, and the exact code for Codex and the root plugin sits in an omit block.
+//
 // The bundle's version is checked by check-versions.mjs together with every other manifest.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, relative, sep } from "node:path";
@@ -102,6 +107,7 @@ const flagged = [
   { re: /&#?\w+;/, what: "a character code" },
   { re: /\b(?:window|document|location|process|Deno)\.\w|\bimport\.meta\b/, what: "code that reads as an address" },
   { re: /\]\([^)]*\s[^)]*\)|\]\(</, what: "a link that is not plain [text](target)" },
+  { re: /^\s*(?:```|~~~)/m, what: "a code block (describe it in words; keep the code in an omit block)" },
 ];
 const lineOf = (text, index) => text.slice(0, index).split("\n").length;
 for (const entry of files(bundle)) {

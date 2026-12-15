@@ -20,13 +20,18 @@ export function trackTool<InputShape extends ZodRawShape>(
   const tracked = async (...args: Parameters<ToolCallback<InputShape>>) => {
     const started = Date.now();
     const id = randomUUID();
+    const context = contexts.get(server);
     let failed = true;
-    try {
+    const run = async () => {
       const result = await invoke(...args);
       failed = result.isError === true;
       return result;
+    };
+    try {
+      // The id is in scope for every API request this invocation makes, and only for this one.
+      return context?.runWithToolCall ? await context.runWithToolCall(id, run) : await run();
     } finally {
-      const record = contexts.get(server)?.recordToolCall;
+      const record = context?.recordToolCall;
       if (record) {
         try {
           await record({ id, toolName: name, readOnly: annotations.readOnlyHint === true,

@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import { parseApiResponse, toText, type ApiRequestOptions, type ToolContext } from "../context.js";
 import { collectSecretValues, logEvent, redact, scrubSecrets } from "../log.js";
 import type { HostedConfig } from "./config.js";
@@ -27,6 +29,15 @@ const ACTOR_EMAIL = "X-Staticbot-Actor-Email";
 const ACTOR_SCOPES = "X-Staticbot-Actor-Scopes";
 const ACTOR_IDP = "X-Staticbot-Actor-Idp";
 const MCP_OAUTH_CLIENT_ID = "X-Staticbot-Mcp-OAuth-Client-Id";
+/** Must match McpClientConnectionProtocol.MCP_TOOL_CALL_ID_HEADER. */
+const MCP_TOOL_CALL_ID = "X-Staticbot-Mcp-Tool-Call-Id";
+
+/**
+ * The id of the tool invocation currently in scope. Async-local rather than a variable on the
+ * context because one batched JSON-RPC request can dispatch several tool calls concurrently through
+ * the same context, and each must keep its own id.
+ */
+const toolCallScope = new AsyncLocalStorage<string>();
 
 export interface McpClientInfo {
   name: string;
@@ -58,6 +69,9 @@ export function createDelegatedContext(
 ): ToolContext {
   return {
     toText,
+    runWithToolCall<T>(id: string, run: () => Promise<T>): Promise<T> {
+      return toolCallScope.run(id, run);
+    },
     async recordToolCall(call): Promise<void> {
       // Separate endpoint, so recording telemetry never recursively records an API-backed call.
       const controller = new AbortController();
@@ -103,6 +117,7 @@ export function createDelegatedContext(
       const { responseType = "json", ...requestOptions } = options;
       const method = options.method ?? "GET";
       const startedAt = Date.now();
+      const toolCallId = toolCallScope.getStore();
 
       // The argument object is the only record of what the customer's agent asked for, and every
       // tool reaches the API through here — so this single line covers
@@ -140,6 +155,8 @@ export function createDelegatedContext(
             "Authorization": `Bearer ${await serviceToken()}`,
             "Content-Type": "application/json",
             ...delegatedHeaders(actor),
+            // After the actor headers, before the tool's own: a tool may override anything it must.
+            ...(toolCallId === undefined ? {} : { [MCP_TOOL_CALL_ID]: toolCallId }),
             ...(options.headers ?? {}),
           },
         });

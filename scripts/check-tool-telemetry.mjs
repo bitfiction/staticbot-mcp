@@ -117,3 +117,69 @@ test("hosted telemetry cancels unused response bodies", async () => {
     assert.equal(cancelled, true);
   } finally { globalThis.fetch = saved; }
 });
+
+test("an API call made inside a tool carries that invocation's id", async () => {
+  const saved = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, options });
+    return new Response(JSON.stringify({ id: "fixture" }), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    });
+  };
+  try {
+    const context = createDelegatedContext({ apiUrl: "https://api.example.invalid" }, {
+      subject: "verified-subject", username: "fixture", email: "fixture@example.invalid",
+      oauthClientId: "staticbot-claude-code", scopes: ["staticbot:read", "staticbot:write"],
+    }, async () => "test-service-token");
+    await connected(context, server => registerApiTool(server, "telemetry_api_header", "Fixture", {}, {
+      title: "Fixture", readOnlyHint: false, destructiveHint: true, openWorldHint: true,
+    }, async () => {
+      await context.apiFetch("/api/v1/migrations", { method: "POST", body: JSON.stringify({ name: "fixture" }) });
+      return apiToolResult({ id: "fixture" }, JSON.stringify);
+    }), async client => {
+      await client.callTool({ name: "telemetry_api_header", arguments: {} });
+    });
+    const apiCall = requests.find(request => request.url.endsWith("/api/v1/migrations"));
+    const telemetry = requests.find(request => request.url.endsWith("/api/v1/mcp/tool-calls"));
+    assert.ok(apiCall, "the tool's API request reached the API");
+    assert.ok(telemetry, "the invocation was also recorded as telemetry");
+    assert.match(apiCall.options.headers["X-Staticbot-Mcp-Tool-Call-Id"], /^[0-9a-f-]{36}$/);
+    assert.equal(apiCall.options.headers["X-Staticbot-Mcp-OAuth-Client-Id"], "staticbot-claude-code");
+    // One id per invocation: the change it caused and its own telemetry row agree.
+    assert.equal(apiCall.options.headers["X-Staticbot-Mcp-Tool-Call-Id"], JSON.parse(telemetry.options.body).id);
+  } finally { globalThis.fetch = saved; }
+});
+
+test("concurrent tool invocations in one request keep their own id", async () => {
+  const saved = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url, options) => {
+    seen.push({ url, id: options.headers["X-Staticbot-Mcp-Tool-Call-Id"] });
+    return new Response("{}", { status: 200 });
+  };
+  try {
+    const context = createDelegatedContext({ apiUrl: "https://api.example.invalid" }, {
+      subject: "verified-subject", username: "fixture", email: "fixture@example.invalid",
+      oauthClientId: "staticbot-claude-code", scopes: ["staticbot:write"],
+    }, async () => "test-service-token");
+    const tick = () => new Promise(resolve => setTimeout(resolve, 1));
+    const first = "11111111-1111-1111-1111-111111111111";
+    const second = "22222222-2222-2222-2222-222222222222";
+    await Promise.all([
+      context.runWithToolCall(first, async () => {
+        await tick();
+        await context.apiFetch("/first", { method: "POST", body: "{}" });
+      }),
+      context.runWithToolCall(second, async () => {
+        await context.apiFetch("/second", { method: "POST", body: "{}" });
+        await tick();
+      }),
+    ]);
+    await context.apiFetch("/outside-any-tool-call", { method: "POST", body: "{}" });
+    assert.equal(seen.find(request => request.url.endsWith("/first")).id, first);
+    assert.equal(seen.find(request => request.url.endsWith("/second")).id, second);
+    // Nothing in scope outside a tool call: no borrowed id on a stray request.
+    assert.equal(seen.find(request => request.url.endsWith("/outside-any-tool-call")).id, undefined);
+  } finally { globalThis.fetch = saved; }
+});

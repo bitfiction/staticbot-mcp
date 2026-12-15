@@ -12,6 +12,14 @@ export interface ApiRequestOptions extends RequestInit {
  * that varies by caller belongs here.
  */
 export interface ToolContext {
+  /**
+   * Runs one tool invocation with its id in scope for every API request it makes, so a change
+   * Staticbot records can be traced back to the call that caused it. Scoped to the async execution,
+   * not stored on the context: one batched JSON-RPC request can dispatch several tool calls at once
+   * through the same context, and a shared cell would let them overwrite each other's id.
+   * Hosted only — the stdio server records nothing.
+   */
+  runWithToolCall?<T>(id: string, run: () => Promise<T>): Promise<T>;
   /** Best-effort hosted telemetry. Never includes arguments, results or error messages. */
   recordToolCall?(call: ToolCallObservation): Promise<void>;
   /** Calls the Staticbot API with whatever credential this invocation is entitled to. */

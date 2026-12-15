@@ -39,8 +39,8 @@ sets only after the user has agreed to that specific action.
 In plain words, the tools can:
 
 - **Publish.** Deploy, redeploy and roll back websites and apps; build previews; launch a migrated app
-  on its domain; approve a release to production; apply Continuous Sync changes and platform updates
-  to a live app and its database; and switch the live site between Staticbot's mirror branch and the
+  on its domain; approve a release to production; set up Continuous Sync for a migrated app, and apply
+  its changes and platform updates to a live app and its database; and switch the live site between Staticbot's mirror branch and the
   builder's own branch. These change what the public sees at the app's address.
 - **Send changes and messages to the user's accounts and other services.**
   - GitHub: push commits and branches to the user's repository (the migrated backend settings, sync
@@ -75,7 +75,10 @@ In plain words, the tools can:
   the merge succeeds) and a priced bug-fix proposal. Creating a Supabase project or a deployment can
   add charges to the user's own Supabase, AWS or Cloudflare bill. No tool buys a plan, adds a payment
   method or charges a card; that happens in the Staticbot dashboard.
-- **Change access.** Choose the sign-in page an app's users see; change the sign-in domain of an app
+- **Change access.** Set a new password on a migration's target Supabase database, through the
+  user's connected Supabase account, when a restore can no longer connect to it; anything else that
+  signs in to that database with the old password stops working, and the new one is shown only in the
+  Staticbot dashboard. Choose the sign-in page an app's users see; change the sign-in domain of an app
   hosted elsewhere; and change how much human approval sync runs, migrations and releases need
   (approval levels, release gates, automatic deploys). No tool invites people, shares a workspace or
   changes who can sign in to Staticbot.

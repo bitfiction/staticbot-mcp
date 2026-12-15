@@ -12,20 +12,27 @@ listing, and Anthropic asks for both when a plugin uses a remote server:
 This is the Claude counterpart of the ChatGPT package in `README.md` here. Nothing in this file or in
 `plugins/staticbot/` is read by the ChatGPT builder or its submission check.
 
-State on 2026-12-10:
+State on 2026-12-15:
 
 - **Plugin: published.** Version 1.8.10 went live on 2026-12-10 and is listed in Claude Code, Cowork
   and the Claude apps. Its icon is still waiting for its own review. It passed after the word-check
   rounds at 1.8.8 and 1.8.9; see "Plugin bundle" below. The plugin's server is linked to the connector
   listing.
-- **Connector: description updated, waiting on review.** It came back "Changes requested" on
-  2026-12-07. The description under "Connector description" below was pasted into the listing on
-  2026-12-09.
+- **Connector: in review.** It came back "Changes requested" on 2026-12-07. The fix saved on
+  2026-12-09 put it back in review, where it still was on 2026-12-15. The tools released on
+  2026-12-12 added effects that text doesn't name, so the 2026-12-15 text under "Connector
+  description" replaces it. While a submission is in review, the listing page shows **Save and
+  update submission** and says "Reviewers see what you save here, so you don't need to resubmit."
+  To apply the new text: click **Update the copy reviewers see** (see "Connector description"),
+  paste the description, then click **Save and update submission**. Escalations for a connector go
+  to `mcp-review@anthropic.com` with the listing name, the submitting organization and the status
+  shown; `directory@anthropic.com` is for plugins only.
 
 Every tool carries a title (released in mcp 1.8.62). Every tool was run once through a claude.ai
 custom connector on 2026-12-06, which is what the portal's "every tool was run" confirmation asks for;
-the run log stays outside the repository. Three tools came later (`list_domains`, `get_domain`,
-`restore_platform_update_functions`): if the portal asks for that confirmation again, run each once
+the run log stays outside the repository. Six tools came later: `list_domains`, `get_domain`,
+`restore_platform_update_functions`, `enable_continuous_sync`, `get_deployment_runtime_logs` and
+`reconnect_migration_target_database`. If the portal asks for that confirmation again, run each once
 first. The OAuth client `staticbot-claude-directory` is live in prod (applied and verified 2026-12-05).
 
 ## Connector listing
@@ -51,20 +58,33 @@ The first connector submission came back "Changes requested" on 2026-12-07, deci
 the server has tools that send, publish, delete, pay or change access, and the listing did not say so.
 The directory checks a connector listing as a small plugin, with the listing's description standing in
 for a README, so the description must name those effects in plain words. The OpenAI `longDescription`
-(290 characters) did not, and stays as it is for ChatGPT. Paste this instead (1974 characters; it
-condenses `plugins/staticbot/README.md`, "What the Staticbot tools can do"; keep the two in step):
+(290 characters) did not, and stays as it is for ChatGPT. Paste this instead (1987 characters, 1994 if
+the portal counts a line break as two; it condenses `plugins/staticbot/README.md`, "What the Staticbot
+tools can do"; keep the two in step):
 
 ```text
-Staticbot deploys web apps from source repositories, migrates apps built with Lovable, Base44, Bolt or Firebase to a Supabase project and hosting you control, and keeps a migrated app in sync with later builder changes.
+Staticbot deploys web apps, migrates Lovable, Base44, Bolt and Firebase apps to Supabase and hosting you control, and keeps them in sync with the builder.
 
-What the tools can do: many only read. The others act as you, in your Staticbot workspace and connected accounts; Claude asks before calling them unless you always allow them.
-- Publish: deploy, redeploy and roll back sites and apps, build previews, launch a migrated app on its domain, approve releases to production, and apply sync changes and platform updates to a live app and its database.
-- Send: push commits and branches to your GitHub repository and manage its webhook; create a Supabase project and write migrated schema, data, users, files and functions into it; write DNS records into your Cloudflare zone (never nameservers or mail records); create and remove hosting on Staticbot, AWS or Cloudflare; turn an app's backend workflows on or off; test a saved Google or Dropbox OAuth client with that provider; send the email or Slack notifications set up in your workspace; file bug reports with Staticbot; scan a public website you name.
-- Delete: destroy a deployment's hosting and DNS records, taking the site offline; clean a migration target's database, sign-in users or storage; skip pending sync changes; overwrite target records during a cutover copy; revert backend functions a platform update rebuilt. These cannot be undone.
-- Spend: AI bug diagnosis (2 credits), AI merge-conflict resolution (1 credit) and priced bug-fix proposals use Staticbot AI credits. Supabase projects and deployments can add charges to your own cloud bills. No tool buys a plan or takes payment details.
-- Change access: choose your app's sign-in page, change an externally hosted app's sign-in domain, and change approval levels, release gates and automatic deploys. No tool invites people or shares your workspace.
-No tool accepts passwords or API keys.
+What the tools can do: many only read. The rest act as you in Staticbot and your connected accounts; Claude asks before calling them unless you always allow them.
+- Publish: deploy, redeploy and roll back apps; build previews; launch a migrated app on its domain; approve production releases; set up Continuous Sync and apply its changes and platform updates to a live app and its database; switch the branch a live site serves.
+- Send: push commits and branches to your GitHub repo and manage its webhook; create a Supabase project, write migrated schema, data, users, files and functions into it and change its sign-in URLs; write DNS records into your Cloudflare zone (not nameservers or mail); create and remove hosting on Staticbot, AWS or Cloudflare; turn an app's backend workflows on or off; test a saved Google or Dropbox OAuth client with that provider; send your workspace's email or Slack notifications; file Staticbot bug reports; scan a public website you name.
+- Delete: destroy a deployment's hosting and DNS, taking the site offline; abort a deployment; clean a migration target's database, sign-in users or storage; skip sync changes; overwrite target records in a cutover copy; revert backend functions a platform update rebuilt. These cannot be undone.
+- Spend: AI bug diagnosis (2 credits), AI merge resolution (1 credit) and priced bug-fix proposals spend Staticbot AI credits; Supabase projects and deployments can add to your cloud bills. No tool buys a plan or takes payment details.
+- Change access: reset a migration target's Supabase database password (the old one stops working); choose your app's sign-in page; change an externally hosted app's sign-in domain; change approval levels, release gates and automatic deploys. No tool invites people, shares your workspace or accepts passwords or API keys.
 ```
+
+The 2026-12-15 rewrite adds what the 2026-12-09 text missed: `reconnect_migration_target_database`
+(1.8.11) sets a new password on the target Supabase database, and `enable_continuous_sync` (1.8.11)
+sets up Continuous Sync. It also names three effects the README already listed: switching the branch
+a live site serves, changing the Supabase project's sign-in URLs, and aborting a deployment.
+
+Reviewers don't see the live tool list. The listing keeps a stored copy of the server's tools, and the
+page names the day it was read ("Reviewers see the tools Claude read from your server on December 9,
+2026" before the 2026-12-15 update, so without it the three 2026-12-12 tools are missing).
+**Update the copy reviewers see** has Claude read the current tools, prompts and MCP App through the
+connector and store them; it ignores the list the browser holds and can take up to a minute. Click
+it whenever tools change while a submission is open, so reviewers compare the current tools with the
+current description. If it fails, the portal's sign-in to the connector has probably expired.
 
 The compliance step needs seven acknowledgements: directory guidelines, first-party API, no financial
 transfers, no AI media generation, no prompt injection, no conversation data collection, public docs.

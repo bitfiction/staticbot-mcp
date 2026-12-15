@@ -18,13 +18,15 @@ State on 2026-12-15:
   and the Claude apps. Its icon is still waiting for its own review. It passed after the word-check
   rounds at 1.8.8 and 1.8.9; see "Plugin bundle" below. The plugin's server is linked to the connector
   listing.
-- **Connector: description rewritten, not yet resubmitted.** It came back "Changes requested" on
-  2026-12-07. A first fix was pasted into the listing on 2026-12-09, but the tools released on
-  2026-12-12 added effects it doesn't name, so the 2026-12-15 text under "Connector description"
-  replaces it. After "Changes requested" the listing waits on us: paste the text, then resubmit it
-  (the status page says to address the feedback "and resubmit"; editing alone does not restart
-  review). Escalations for a connector go to `mcp-review@anthropic.com` with the listing name, the
-  submitting organization and the status shown; `directory@anthropic.com` is for plugins only.
+- **Connector: in review.** It came back "Changes requested" on 2026-12-07. The fix saved on
+  2026-12-09 put it back in review, where it still was on 2026-12-15. The tools released on
+  2026-12-12 added effects that text doesn't name, so the 2026-12-15 text under "Connector
+  description" replaces it. While a submission is in review, the listing page shows **Save and
+  update submission** and says "Reviewers see what you save here, so you don't need to resubmit."
+  To apply the new text: click **Update the copy reviewers see** (see "Connector description"),
+  paste the description, then click **Save and update submission**. Escalations for a connector go
+  to `mcp-review@anthropic.com` with the listing name, the submitting organization and the status
+  shown; `directory@anthropic.com` is for plugins only.
 
 Every tool carries a title (released in mcp 1.8.62). Every tool was run once through a claude.ai
 custom connector on 2026-12-06, which is what the portal's "every tool was run" confirmation asks for;
@@ -74,9 +76,15 @@ What the tools can do: many only read. The rest act as you in Staticbot and your
 The 2026-12-15 rewrite adds what the 2026-12-09 text missed: `reconnect_migration_target_database`
 (1.8.11) sets a new password on the target Supabase database, and `enable_continuous_sync` (1.8.11)
 sets up Continuous Sync. It also names three effects the README already listed: switching the branch
-a live site serves, changing the Supabase project's sign-in URLs, and aborting a deployment. The
-portal syncs the tool list from the live server, so a tool added after a description is pasted is
-checked against the old text.
+a live site serves, changing the Supabase project's sign-in URLs, and aborting a deployment.
+
+Reviewers don't see the live tool list. The listing keeps a stored copy of the server's tools, and the
+page names the day it was read ("Reviewers see the tools Claude read from your server on December 9,
+2026" before the 2026-12-15 update, so without it the three 2026-12-12 tools are missing).
+**Update the copy reviewers see** has Claude read the current tools, prompts and MCP App through the
+connector and store them; it ignores the list the browser holds and can take up to a minute. Click
+it whenever tools change while a submission is open, so reviewers compare the current tools with the
+current description. If it fails, the portal's sign-in to the connector has probably expired.
 
 The compliance step needs seven acknowledgements: directory guidelines, first-party API, no financial
 transfers, no AI media generation, no prompt injection, no conversation data collection, public docs.

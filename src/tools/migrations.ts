@@ -825,7 +825,14 @@ registerApiTool(server,
   "as sourceIntegrationInstanceId (for BASE44_NATIVE migrations) when calling create_migration. " +
   "To resolve a repository, call list_source_repositories instead — it covers every connected source-control " +
   "account in one call and reports which account each repository is hosted in. Use this tool for the " +
-  "supabase/base44 instance IDs, and to check whether any source-control account is connected at all.",
+  "supabase/base44 instance IDs, and to check whether any source-control account is connected at all. " +
+  "Each instance also reports `connected` and `connectionReason`, the same verdict the Integrations page shows. " +
+  "`active` only says the instance is switched on; pick an instance whose `connected` is true. If the only " +
+  "candidate is not connected, do not use it: tell the user what its `connectionReason` means " +
+  "(CHECK_FAILED: the last check failed; AUTHORIZATION_INCOMPLETE: sign-in to the provider was never finished; " +
+  "SETUP_INCOMPLETE: the credential was saved but never confirmed; KEY_UNCHECKED: an AI key was saved but " +
+  "the provider would not confirm it; INACTIVE: switched off) and send them to " +
+  "https://app.staticbot.dev/integrations to fix it, then call this tool again.",
   {},
   { title: "List integration instances", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async () => {

@@ -559,7 +559,7 @@ registerApiTool(server,
   "1. Call get_account_status. If its pendingAction is CONNECT_SOURCE_CONTROL or CONNECT_DATABASE, stop and give the user the URL — a migration cannot be created without them. Then identify the source platform from the user's request and client context.\n" +
   "2. Call list_source_repositories (no arguments) before asking for any repository URL, and match the current project/repository context against fullName or webUrl. It covers every connected GitHub and GitLab account, and private repositories are supported. Use one unambiguous match directly; when several are plausible, present them with their sourceLabel — the account each is hosted in — and let the user choose. Carry the chosen repository's integrationInstanceId into create_template. If the listing has no sources, direct the user to https://app.staticbot.dev/integrations to connect an account, then retry. Never claim that Staticbot requires a public repository.\n" +
   "3. Ask the user whether the target is managed Supabase (SUPABASE_CLOUD) or their own self-hosted install (SUPABASE_SELF_HOSTED).\n" +
-  "4. From list_integration_instances, use the selected target type='supabase' instance as supabaseIntegrationInstanceId, the selected type='github' instance as githubIntegrationInstanceId, and type='base44' as sourceIntegrationInstanceId (for BASE44_NATIVE). For BASE44_NATIVE resolve templateId first (step 7), then call list_base44_apps with that Base44 instance and the templateId, and pass the chosen app's id as base44AppId — one Base44 token covers every app in the workspace, so the integration alone does not say which app to migrate. When the response has suggestedAppId, present that app with suggestionReason as the likely match; otherwise ask the user which app when more than one comes back. Never guess, and let the user confirm a suggestion. Discovery blocks a repository whose code belongs to a different app (pendingAction FIX_SOURCE_PAIRING).\n" +
+  "4. From list_integration_instances, use only connected=true accounts. Use the selected target type='supabase' instance as supabaseIntegrationInstanceId, the selected type='github' instance as githubIntegrationInstanceId, and type='base44' as sourceIntegrationInstanceId (for BASE44_NATIVE). For BASE44_NATIVE resolve templateId first (step 7), then call list_base44_apps with that Base44 instance and the templateId, and pass the chosen app's id as base44AppId — one Base44 token covers every app in the workspace, so the integration alone does not say which app to migrate. When the response has suggestedAppId, present that app with suggestionReason as the likely match; otherwise ask the user which app when more than one comes back. Never guess, and let the user confirm a suggestion. Discovery blocks a repository whose code belongs to a different app (pendingAction FIX_SOURCE_PAIRING).\n" +
   "5. Source Supabase project metadata is discovered from the repository/template by Staticbot. For a customer-owned native Supabase source, explicitly select its type='supabase' connection as sourceIntegrationInstanceId and use list_supabase_projects with that source instance to verify the discovered project belongs to it. Source and target may share one integration with different projects, or use different integrations and different projects. Lovable Cloud has no source Management API integration: omit sourceIntegrationInstanceId; never borrow the target integration for source discovery. For a BASE44_SUPABASE app whose repository contains placeholders, provide its deployed *.base44.app URL as sourceDeployedUrl. Never ask the user for Supabase API keys.\n" +
   "6. For SUPABASE_CLOUD only: call list_supabase_projects with the Supabase integration instance. If the user wants an existing target, ask them to choose an ACTIVE project. If they want a new target, call list_supabase_organizations and list_supabase_regions, obtain explicit confirmation of the exact project name, organization, and region, then call create_supabase_project. Poll get_supabase_project_status until healthy=true before using its id as targetSupabaseProjectRef. Never create a second project merely because provisioning is slow or a status poll fails. Skip this step for SUPABASE_SELF_HOSTED.\n" +
   "7. For templateId: either ask the user to pick from list_templates, or create a new template from the resolved repository using create_template.\n\n" +
@@ -819,20 +819,20 @@ registerApiTool(server,
 
 registerApiTool(server,
   "list_integration_instances",
-  "List all connected integrations for the organization. Each instance has a 'type' field " +
+  "List all saved integration instances for the organization. Each instance has a 'type' field " +
   "identifying whether it is 'supabase', 'github', 'base44', etc. Use the instance with type='supabase' " +
   "as supabaseIntegrationInstanceId, type='github' as githubIntegrationInstanceId, and type='base44' " +
   "as sourceIntegrationInstanceId (for BASE44_NATIVE migrations) when calling create_migration. " +
   "To resolve a repository, call list_source_repositories instead — it covers every connected source-control " +
   "account in one call and reports which account each repository is hosted in. Use this tool for the " +
   "supabase/base44 instance IDs, and to check whether any source-control account is connected at all. " +
-  "Each instance also reports `connected` and `connectionReason`, the same verdict the Integrations page shows. " +
-  "`active` only says the instance is switched on; pick an instance whose `connected` is true. If the only " +
-  "candidate is not connected, do not use it: tell the user what its `connectionReason` means " +
-  "(CHECK_FAILED: the last check failed; AUTHORIZATION_INCOMPLETE: sign-in to the provider was never finished; " +
-  "SETUP_INCOMPLETE: the credential was saved but never confirmed; KEY_UNCHECKED: an AI key was saved but " +
-  "the provider would not confirm it; INACTIVE: switched off) and send them to " +
-  "https://app.staticbot.dev/integrations to fix it, then call this tool again.",
+  "`connected` reports readiness from saved state, not a live check. `active` only means switched on. " +
+  "For migrations, use only connected=true instances, including Base44. If none for the required account " +
+  "is connected, stop and explain its `connectionReason` (CHECK_FAILED: last check failed, " +
+  "AUTHORIZATION_INCOMPLETE: finish sign-in, SETUP_INCOMPLETE: confirm credentials, INACTIVE: inactive). " +
+  "Send the user to https://app.staticbot.dev/integrations and list again after setup. " +
+  "For Base44, use Check Connection there. Listing apps alone cannot verify full access. " +
+  "KEY_UNCHECKED means an AI key could not be confirmed and may still work in the AI gateway.",
   {},
   { title: "List integration instances", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   async () => {

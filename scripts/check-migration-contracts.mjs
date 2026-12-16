@@ -37,6 +37,10 @@ const apiServer = createHttpServer(async (request, response) => {
     response.writeHead(status, { "Content-Type": "application/json" });
     response.end(JSON.stringify(payload));
   };
+  if (url.pathname === "/api/v1/migrations/integrations/instances") {
+    return json(200, [{ id: sourceIntegrationId, type: "base44", active: true,
+      connected: false, connectionReason: "SETUP_INCOMPLETE" }]);
+  }
   if (url.pathname.endsWith("/handoff-report") && request.headers.accept !== "text/markdown") {
     return json(406, { message: "The handoff endpoint produces text/markdown." });
   }
@@ -153,6 +157,12 @@ try {
       }
       assert.equal(descriptor("inspect_migration_source").annotations.readOnlyHint, false);
       assert(descriptor("inspect_migration_source").inputSchema.required.includes("authorizeHelperDeployment"));
+      const instanceGuidance = descriptor("list_integration_instances").description;
+      assert.match(instanceGuidance, /use only connected=true instances, including Base44/);
+      assert.match(instanceGuidance, /KEY_UNCHECKED.*may still work/);
+      const instances = await ok("list_integration_instances", {});
+      assert.deepEqual(instances.structuredContent.result, [{ id: sourceIntegrationId, type: "base44",
+        active: true, connected: false, connectionReason: "SETUP_INCOMPLETE" }]);
       assert.match(descriptor("get_migration").description, /executionCompatibility\.locked/);
       assert.match(descriptor("create_migration").description, /never borrow the target integration/i);
 

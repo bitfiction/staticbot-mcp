@@ -16,7 +16,9 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
   registerApiTool(server, "get_backend_workflows",
     "Inspect the migrated backend's environments, workflow state, availableActions, blockers and recorded outcomes. " +
     "Show all stages sharing the backend, including live stages: preview and production can share one database. " +
-    "Controls currently apply only to Staticbot's migrated Base44 scheduler on Supabase Cloud. " +
+    "Workflow controls apply only to Staticbot's migrated Base44 scheduler on Supabase Cloud. The schedules field lists " +
+    "pg_cron jobs a migration staged inactive (any source), which jobs call the app rather than the database, the " +
+    "hosted address activation points them at, canActivate and any blocker. " +
     "Copy the returned environment id, projectRef, activated and tickActive before proposing an action. " +
     "Reading does not activate, deactivate, defer or attest verification. No SQL or credential values are returned.",
     selector, { title: "Get backend workflows", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
@@ -28,10 +30,13 @@ export function registerBackendOperationTools(server: McpServer, { apiFetch, toT
     "dispatcher, not direct app calls. DEFER records a decision without disabling an active scheduler or scheduling " +
     "future activation. VERIFY records approval of the observed state after an unverified request; it does not " +
     "prove application flows work. Explain every affected stage and obtain approval for the exact action and target. " +
+    "ACTIVATE_SCHEDULES switches on the migrated pg_cron jobs when schedules.canActivate is true; send " +
+    "expectedActivated false and expectedTickActive null, and first confirm the jobs were stopped on the old app, " +
+    "or each job runs twice. " +
     "Forward observed flags verbatim, including null. A 409 requires fresh inspection and approval. " +
     "Preserve UNVERIFIED outcomes as unknown: never retry a timed-out mutation automatically or bypass blockers.",
     { ...selector, environmentId: z.string().min(1), expectedProjectRef: z.string().min(1),
-      action: z.enum(["ACTIVATE", "DEACTIVATE", "DEFER", "VERIFY"]),
+      action: z.enum(["ACTIVATE", "DEACTIVATE", "DEFER", "VERIFY", "ACTIVATE_SCHEDULES"]),
       expectedActivated: z.boolean().nullable(), expectedTickActive: z.boolean().nullable(),
       confirmed: z.literal(true).describe("Explicit approval of the inspected backend, shared scope and action") },
     { title: "Run backend workflow action", readOnlyHint: false, destructiveHint: true, openWorldHint: true },

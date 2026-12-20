@@ -7,12 +7,18 @@ Staticbot tools and the skills that teach it how to run those workflows safely.
 
 ## Getting started
 
-After adding the plugin, connect the Staticbot connector from the plugin's page and sign in to your
-Staticbot account.
+Copy this directory, including `plugin.json` and `mcp.json`, to `~/.vibe/plugins/staticbot/`
+or to `.vibe/plugins/staticbot/` in a trusted project. Restart Vibe Code and check `/mcp` for
+the plugin's server. Use `/mcp login <name>` with the displayed name. A server with the same
+name in `config.toml` takes precedence.
+
+Sign-in requires compatible OAuth registration. Staticbot's hosted sign-in with Vibe is still
+under verification. Never put a client secret or token in the plugin. See the
+[Vibe plugin guide](https://docs.mistral.ai/vibe/code/cli/plugins).
 
 ## What the plugin contains
 
-- **The Staticbot connector**: Staticbot's hosted MCP server at
+- **The Staticbot connector** (`mcp.json`): Staticbot's hosted MCP server at
   `https://mcp.staticbot.dev/mcp`. Connecting it opens Staticbot's sign-in page
   (`app.staticbot.dev`), where the user signs in and approves read and write access to their own
   Staticbot workspace.
@@ -28,10 +34,10 @@ Staticbot account.
 
 ## What the Staticbot tools can do
 
-Most of the connector's tools only read. The others change the signed-in user's Staticbot workspace,
+Some tools only read data. Others change the signed-in user's Staticbot workspace,
 and many of them also act on the accounts the user has connected to Staticbot: GitHub, Supabase,
-Cloudflare and AWS. Every tool is marked as read-only or not, and as destructive or not, so Mistral asks
-before it calls a tool that changes something unless the user has chosen to always allow it.
+Cloudflare and AWS. Every tool is marked as read-only or not, and as destructive or not, so you can
+review the effects. Check your client’s approval settings before enabling writes.
 Destroying a deployment and cleaning a migration target also need a confirmation value that Mistral
 sets only after the user has agreed to that specific action.
 

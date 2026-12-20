@@ -57,6 +57,7 @@
     "pack:chatgpt": "node scripts/build-chatgpt-submission.mjs",
     "sync:claude-plugin": "node scripts/sync-claude-plugin.mjs",
     "sync:mistral-plugin": "node scripts/sync-mistral-plugin.mjs",
+    "preflight:mistral": "node scripts/preflight-mistral.mjs",
     "prepublishOnly": "npm test",
     "start:http": "node dist/hosted/index.js",
     "validate:versions": "node scripts/check-versions.mjs",

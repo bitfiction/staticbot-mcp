@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Keeps the Mistral plugin bundle (plugins/mistral/) in step with the canonical files.
 //
-// The Mistral plugin directory installs a plugin from its own folder, so the bundle carries a copy
+// Vibe loads each plugin from its own folder, so the bundle carries a copy
 // of the skills and the icon. This script writes that copy; `--check` (run by `npm test`) fails when
 // the copy has drifted, so a skill edited in skills/ without a sync cannot reach a release.
 //
@@ -32,8 +32,19 @@ const files = (path, skip = () => false) => {
     .sort();
 };
 
-// Files written by hand in the bundle; everything else must come from a mirror.
-const handWritten = new Set(["README.md", ".mcp.json", "plugin.json"]);
+// Root files outside the skills and icon mirrors.
+const handWritten = new Set(["README.md", "mcp.json", "plugin.json"]);
+// Vibe ignores a hidden .mcp.json and rejects unknown top-level keys.
+const serverPath = join(bundle, "mcp.json");
+const serverConfig = JSON.stringify({
+  $schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  mcpServers: {
+    staticbot: {
+      type: "streamable-http",
+      url: "https://mcp.staticbot.dev/mcp",
+    },
+  },
+}, null, 2) + "\n";
 const mirrored = (entry) => mirrors.some(({ to }) => {
   const target = relative(bundle, to);
   return entry === target || entry.startsWith(target + sep);
@@ -42,6 +53,9 @@ const strays = files(bundle, (entry) => entry.split(/[\\/]/).includes(".DS_Store
   .filter((entry) => !handWritten.has(entry) && !mirrored(entry));
 
 const drift = strays.map((entry) => `extra ${relative(root, join(bundle, entry))}`);
+if (!existsSync(serverPath) || readFileSync(serverPath, "utf8") !== serverConfig) {
+  drift.push("missing or incorrect plugins/mistral/mcp.json");
+}
 for (const { from, to, skip, transform } of mirrors) {
   const source = files(from, skip);
   const copy = files(to, (entry) => entry.split(/[\\/]/).includes(".DS_Store"));
@@ -62,8 +76,10 @@ if (process.argv.includes("--check")) {
     console.error("\nRun `npm run sync:mistral-plugin` and commit the result.");
     process.exit(1);
   }
-  console.log("Mistral plugin bundle check passed: skills and icon match the canonical files");
+  console.log("Mistral plugin bundle check passed: server configuration, skills and icon match");
 } else {
+  mkdirSync(bundle, { recursive: true });
+  writeFileSync(serverPath, serverConfig);
   for (const { from, to, skip, transform } of mirrors) {
     rmSync(to, { recursive: true, force: true });
     for (const entry of files(from, skip)) {

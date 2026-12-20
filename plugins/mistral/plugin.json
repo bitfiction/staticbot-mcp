@@ -1,0 +1,35 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "staticbot",
+  "version": "1.8.11",
+  "description": "Deploy web apps, migrate Lovable, Base44, Bolt and Firebase apps to infrastructure you control, and keep them synchronized, with explicit approval before any change.",
+  "author": {
+    "name": "BITFICTION, s.r.o.",
+    "email": "hello@staticbot.dev",
+    "url": "https://www.staticbot.dev/"
+  },
+  "homepage": "https://www.staticbot.dev/platform/mcp-server",
+  "repository": "https://github.com/bitfiction/staticbot-mcp",
+  "license": "MIT",
+  "keywords": [
+    "staticbot",
+    "deployment",
+    "migration",
+    "continuous-sync",
+    "vendor-lock-in",
+    "base44",
+    "lovable",
+    "bolt",
+    "firebase",
+    "supabase",
+    "aws",
+    "cloudflare"
+  ],
+  "extensions": {
+    "ai.mistral.vibe": {
+      "schemaVersion": 1,
+      "displayName": "Staticbot",
+      "toolNamespace": "staticbot"
+    }
+  }
+}

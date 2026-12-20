@@ -31,6 +31,7 @@ const found = {
   // The Claude directory picks up every commit on the tracked branch and expects the version to rise
   // with each release, so the bundle moves with the package like the other manifests.
   "plugins/staticbot/.claude-plugin/plugin.json": json("plugins/staticbot/.claude-plugin/plugin.json").version,
+  "plugins/mistral/plugin.json": json("plugins/mistral/plugin.json").version,
   "src/server/create-server.ts": readFileSync(join(root, "src/server/create-server.ts"), "utf8")
     .match(/SERVER_VERSION\s*=\s*"([^"]+)"/)?.[1],
   "server.json": serverJSON.version,

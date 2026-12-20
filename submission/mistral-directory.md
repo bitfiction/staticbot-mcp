@@ -11,18 +11,18 @@ Draft answers for the required fields. Confirm company details before submission
 
 | Field | Value |
 |---|---|
-| Company URL | https://www.staticbot.dev/ (confirm) |
-| Employee count | Confirm the company size range |
+| Company URL | https://www.staticbot.dev/ |
+| Employee count | 1–10 |
 | Product or connector name (64 characters max) | Staticbot |
 | Category | Development |
 | One-line description (150 characters max) | Deploy web apps, migrate Lovable and Base44 apps to infrastructure you control, and keep them in sync. |
-| Connector logo | Transparent square SVG under 50 KB, without embedded raster images or scripts. The plugin PNG is ineligible. |
-| Work contact | hello@staticbot.dev (confirm monitored) |
+| Connector logo | `assets/staticbot-icon.svg` (1,674 bytes, square, transparent, vector only) |
+| Work contact | hello@staticbot.dev |
 | Documentation URL | https://www.staticbot.dev/platform/mcp-server |
 | Remote MCP server endpoint | `https://mcp.staticbot.dev/mcp` |
 | Transport protocol | Streamable HTTP |
 | Authentication method | OAuth 2.x |
-| Why include this connector? | Developers and teams can move builder apps to hosting they control, deploy updates and keep changes synchronized without rebuilding their workflow by hand. |
+| Why include this connector? | Developers who build in Lovable or Base44 often need to move to their own infrastructure while their teams keep editing the original app. With Staticbot in Mistral, they can check migration progress, deploy from Git, and review later builder changes before syncing them to the live app. |
 
 ## Reviewer requirements
 
@@ -36,6 +36,30 @@ Draft answers for the required fields. Confirm company details before submission
   checks and the five sample prompts alone cannot satisfy this attestation.
 - The same required confirmation authorizes automated calls and acknowledges possible
   removal or recertification after material changes or failed quality checks.
+
+### Test instructions for Mistral
+
+1. Open https://app.staticbot.dev/ and register with a work email or continue with Google. Complete any email verification and use a new workspace without customer data. Leave cloud accounts and repositories disconnected for these tests.
+2. In https://chat.mistral.ai/connections use the Staticbot connector configured for review. Server details for the review team are https://mcp.staticbot.dev/mcp over Streamable HTTP with OAuth 2.1. The private Work test used the pre-registered client staticbot-mistral and callback https://callback.mistral.ai/v1/integrations_auth/oauth2_callback. A new custom connector requires the matching client secret in Advanced OAuth Settings. Arrange secure client provisioning before testing if it is missing. The secret is not a reviewer password.
+3. Choose Connect, sign in at app.staticbot.dev with the review account and approve Staticbot read and write access. Back in Mistral, verify that the connection shows Valid. Select Try now and run each prompt separately with Staticbot selected.
+4. These checks only read data. Decline any request to make changes. Compare results with the same workspace in the Staticbot dashboard. An empty list is valid for a new workspace. An authentication error is not an empty list. Guide: https://www.staticbot.dev/platform/mcp-server
+
+### Sample prompts for Mistral
+
+1. “Use Staticbot Get Account Status to tell me which integrations are connected and what setup is still needed. Omit my personal details and make no changes.”
+Expected: The answer matches the workspace’s integration status and identifies any missing setup without starting it.
+
+2. “Use Staticbot Get Guided Migration Workflow to explain how I could rehearse a Lovable migration before going live. Do not start a migration.”
+Expected: A plan explains prerequisites, how to check the preview and when to review a live cutover. No resources are created.
+
+3. “Use Staticbot List Migrations to summarize my migrations by status. Do not start or resume anything.”
+Expected: The status counts match the workspace, or the answer reports no migrations for a new workspace.
+
+4. “Use Staticbot List Deployments to tell me the status of my latest deployment, if any. Do not deploy or retry anything.”
+Expected: The latest deployment and its status match the dashboard, or the answer says there are no deployments.
+
+5. “Use Staticbot List Pending Actions to show what needs my attention, newest first. Do not approve or apply anything.”
+Expected: Open items appear in descending date order, or the answer says there are no pending actions. Nothing is approved.
 
 ### Supporting description
 

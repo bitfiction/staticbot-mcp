@@ -67,6 +67,28 @@ jobs:
             npm publish --access public --provenance
           fi
 
+      # npm can accept the upload before its public API serves the version to MCP Registry.
+      - name: Wait for the public npm version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          url="https://registry.npmjs.org/@staticbot%2fmcp/$VERSION"
+          max_attempts=31
+          for ((attempt=1; attempt<=max_attempts; attempt++)); do
+            if curl -fsS --max-time 10 "$url" |
+              jq -e --arg version "$VERSION" '.name == "@staticbot/mcp" and .version == $version' >/dev/null; then
+              echo "@staticbot/mcp@$VERSION is available on npm"
+              exit 0
+            fi
+            if (( attempt < max_attempts )); then
+              echo "Waiting for @staticbot/mcp@$VERSION on npm (attempt $attempt/$max_attempts)"
+              sleep 10
+            fi
+          done
+          echo "::error::@staticbot/mcp@$VERSION was unavailable after $max_attempts checks. Verify npm publication before rerunning."
+          exit 1
+
       - name: Install mcp-publisher
         run: |
           curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" \

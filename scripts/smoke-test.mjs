@@ -328,6 +328,8 @@ try {
     createTemplate?.inputSchema?.properties?.repoPath,
     "create_template must let callers select the app folder in a repository",
   );
+  assert.match(createTemplate?.description ?? "", /webhook.*get_release_pipeline/s,
+    "create_template must disclose the launch webhook and how to verify the production gate");
 
   const sourceRepositories = tools.find(({ name }) => name === "list_source_repositories");
   assert.equal(sourceRepositories?.annotations?.readOnlyHint, true, "repository discovery must be read-only");
@@ -647,6 +649,18 @@ try {
       JSON.parse(body).repoPath === "apps/web"),
     "create_template must forward the selected app folder to the import API",
   );
+  assert(
+    apiRequests.every(({ method, url, body }) =>
+      method !== "POST" || url !== "/api/v1/templates" || !("launch" in JSON.parse(body))),
+    "create_template must not request launch setup, which registers a webhook, unless asked",
+  );
+  for (const launch of [true, false]) {
+    await client.callTool({ name: "create_template", arguments: { repoLink: "https://github.com/owner/launch-app", launch } });
+    const { method, url, body } = apiRequests.filter((request) => request.url === "/api/v1/templates").at(-1);
+    assert.equal(method, "POST"); assert.equal(url, "/api/v1/templates");
+    assert.deepEqual(JSON.parse(body), { repoLink: "https://github.com/owner/launch-app", launch },
+      "create_template must forward the explicit launch choice");
+  }
 
   const migrationId = "0b4f2a27-6d19-4a3b-9a1e-2c7d5f8e9b03";
   await client.callTool({ name: "get_clean_target_plan", arguments: { id: migrationId } });

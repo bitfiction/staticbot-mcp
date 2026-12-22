@@ -23,7 +23,12 @@ const fixture = createHttpServer(async (request, response) => {
   }
   if (request.url.endsWith('/backend')) return reply(200, { environments: [{ id: `migration:${id}`, projectRef: 'target',
     stages: [{ id, title: 'App / production', live: true }], workflows: { activated: null, tickActive: null, status: 'UNAVAILABLE' },
-    availableActions: ['DEFER'] }] });
+    availableActions: ['DEFER'], schedules: { status: 'STAGED', canActivate: true, blocker: null, appSchedules: ['nightly'],
+      hostedAppOrigin: 'https://app.example.com', schedules: [{ name: 'nightly', active: false, callsApp: true }] } }] });
+  // Mirrors MigratedScheduleControls.activate: only an observed-inactive (false) state is accepted.
+  if (request.url.endsWith('/backend/workflows') && body.action === 'ACTIVATE_SCHEDULES') return body.expectedActivated === false
+    ? reply(200, { outcome: 'VERIFIED', message: 'Scheduled jobs are active on this backend.' })
+    : reply(409, { message: 'Refresh the Backend page before activating scheduled jobs.' });
   if (request.url.endsWith('/backend/workflows')) return reply(200, { outcome: 'UNVERIFIED', message: 'Inspect actual state; never retry automatically' });
   if (request.url.endsWith('/feature-branch-previews')) return reply(200, { enabled: body?.enabled ?? false, available: true, limitLabel: 'Two previews' });
   if (request.url.endsWith('/branches/preview')) return reply(202, { message: 'Queued feature/new; removed feature/old to stay within the limit' });
@@ -62,6 +67,8 @@ try {
       }
       for (const tool of ['get_backend_workflows', 'get_feature_branch_preview_settings', 'preview_migration_source_update', 'get_external_auth_domain']) assert.equal(descriptor(tool).annotations.readOnlyHint, true);
       assert.match(descriptor('operate_backend_workflows').description, /never retry/i);
+      assert.match(descriptor('operate_backend_workflows').description, /stopped on the old app/);
+      assert.match(descriptor('get_migration_handoff_report').description, /ACTIVATE_SCHEDULES/);
       assert.match(descriptor('set_external_auth_domain').description, /real login/);
       assert.match(descriptor('build_feature_branch_preview').description, /removed by the plan limit/);
       assert.match(descriptor('update_migration_source').description, /separate execution approval/);
@@ -79,6 +86,20 @@ try {
         assert.equal(requests.length, start + 1, 'Unverified operations must not be retried automatically');
         assert.equal(requests.at(-1).path, `${path}/workflows`);
         assert.deepEqual(requests.at(-1).body, operation);
+        assert.equal(state.environments[0].schedules.canActivate, true);
+        const schedules = { ...operation, action: 'ACTIVATE_SCHEDULES', expectedActivated: false };
+        const beforeSchedules = requests.length;
+        const activated = await ok('operate_backend_workflows', { ...selector, ...schedules });
+        assert.equal(activated.outcome, 'VERIFIED');
+        assert.equal(requests.length, beforeSchedules + 1, 'Activating schedules must be a single request');
+        assert.equal(requests.at(-1).path, `${path}/workflows`);
+        assert.deepEqual(requests.at(-1).body, schedules, 'false and null observed flags must be forwarded verbatim');
+        const beforeUnconfirmed = requests.length;
+        assert.equal((await call('operate_backend_workflows', { ...selector, ...schedules, confirmed: false })).isError, true);
+        assert.equal(requests.length, beforeUnconfirmed, 'Unconfirmed schedule activation must not reach HTTP');
+        const unobserved = await call('operate_backend_workflows', { ...selector, ...schedules, expectedActivated: null });
+        assert.equal(unobserved.isError, true); assert.match(JSON.stringify(unobserved.content), /HTTP 409/);
+        assert.equal(requests.length, beforeUnconfirmed + 1, 'A refused activation must not be retried');
       }
       const build = { id, branch: 'feature/new', expectedCommitSha: commit, expectedBuildHint: 'Removes feature/old', confirmed: true };
       const source = { id, templateId, expectedCommitSha: commit, confirmed: true };

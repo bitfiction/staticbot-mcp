@@ -51,7 +51,7 @@ Use `get_migration_overview` for routine status polling and respect its `pollAft
 ## Source version and shared backend operations
 
 - To re-prepare from another template version, use `preview_migration_source_update` first. Present the exact returned template and full commit and explain that the prior plan approval is invalidated. Apply with `update_migration_source` only after approval of that pair. Review the new discovery report and obtain separate execution approval; never bypass eligibility or locks.
-- `get_backend_workflows` can inspect a migration's existing backend. Show every shared stage, including production, before proposing an available dispatcher action. Match environment, project and observed flags exactly; preserve unknown outcomes and never retry automatically.
+- `get_backend_workflows` can inspect a migration's existing backend. Show every shared stage, including production, before proposing an available dispatcher action. Match environment, project and observed flags exactly; preserve unknown outcomes and never retry automatically. Its `schedules` field shows migrated cron jobs staged inactive; at cutover `ACTIVATE_SCHEDULES` switches them on (see the migration workflow reference).
 - Authentication for a frontend hosted elsewhere uses `get_external_auth_domain` / `set_external_auth_domain` on its connected project. Confirm the exact inspected backend and public origin. This does not switch hosting or prove login/email-link flows work.
 
 ## What Staticbot support covers

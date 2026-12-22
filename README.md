@@ -195,6 +195,9 @@ switch is refused when Staticbot reads the builder branch and finds it lacks the
 proven preview is promoted when the mirror already contains the builder branch, and otherwise a catch-up
 sync runs first while production keeps serving the builder branch.
 
+`get_connected_project_connectors` lists the external services the app depends on, per backend environment,
+and how far each connection's setup has got. Missing evidence is reported as unknown, never as "none".
+
 The backend route must be deployed before enabling these tools in the hosted MCP server. See the
 [capability audit](CAPABILITY-PARITY.md) for the remaining dashboard/API differences.
 
@@ -233,8 +236,9 @@ returned sync run and PR links. The server feature flag may keep these operation
 
 `get_backend_workflows` inspects the shared backend for exactly one connected project or migration.
 Present every affected stage and the observed flags before using `operate_backend_workflows`.
-These controls manage Staticbot's migrated Base44 scheduler on Supabase Cloud; unknown outcomes
-remain unknown and are never retried automatically.
+These controls manage Staticbot's migrated Base44 scheduler on Supabase Cloud, and `ACTIVATE_SCHEDULES`
+switches on the cron jobs a migration from any source staged inactive. Unknown outcomes remain unknown
+and are never retried automatically.
 
 For tracked feature branches, inspect `list_connected_project_previews` and
 `get_feature_branch_preview_settings`. A build requires the exact commit and build hint, including
@@ -320,7 +324,8 @@ execution revisions and job history preserve the evidence of past attempts.
 `get_migration_handoff_report` returns Markdown with gaps, manual actions, remediation prompts,
 a names-only secret checklist, preview and current execution evidence. An optional discovery
 revision does not select historical execution. Migrated schedules remain staged inactive; the
-customer reviews and runs the report's guarded activation SQL at cutover when available. It preserves
+customer approves activation at cutover, through `operate_backend_workflows` (`ACTIVATE_SCHEDULES`) or by
+running the report's guarded activation SQL when available. Both run the same SQL and preserve
 source-disabled jobs. Resolve staging errors before activation; reading a report never activates jobs.
 
 `get_app_secrets` lists the app's secrets and per-user account connections (Google, Dropbox) by name

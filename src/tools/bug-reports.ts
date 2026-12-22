@@ -63,6 +63,10 @@ export function registerBugReportTools(server: McpServer, { apiFetch, toText }: 
     "opinions are withheld. Respects organization ownership and delegated read permissions. " +
     "Use the returned pollAfterMs while NEW, COLLECTING or DIAGNOSING; NEEDS_CREDITS needs a credit purchase, " +
     "OPERATOR_REVIEW waits for Staticbot, and NO_SIGNATURE means the free investigation found no known issue. " +
+    "RESOLVED_BY_OPERATOR means Staticbot's team answered: show operatorReply to the user, with resolvedAt. " +
+    "resolutionType is FALSE_POSITIVE (that warning can be ignored), STATICBOT_FIX_PLANNED (not fixed yet), " +
+    "STATICBOT_FIXED, EXPECTED_BEHAVIOUR, CUSTOMER_CONFIGURATION_REQUIRED (the user must change a setting) or OTHER. " +
+    "Never describe a planned fix as delivered, and ask before acting on steps in the reply. " +
     "This call does not spend credits, apply a fix or restart an investigation. For repair preview options and pricing, read get_bug_fix_preview.",
     { id: z.string().uuid(), reportId: z.string().uuid().optional() },
     { title: "Get bug report", readOnlyHint: true, destructiveHint: false, openWorldHint: false },

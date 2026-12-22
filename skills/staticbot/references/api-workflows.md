@@ -159,7 +159,7 @@ Typical migration flow:
 7. At every gating level, a strategy choice returns to report review. Confirm initial execution only after explicit approval, sending that report's exact `revisionId` as `approvedRevisionId`. A stale-plan 409 requires a refreshed report and new approval; never approve a changed revision automatically.
 8. Poll and follow `pendingAction`. Present choices rather than selecting defaults.
 9. On failure, inspect `failureBanner`, job details, and `retryable`; ask before retrying or skipping when consequences are material. A failed target cleanup is retry-only.
-10. Fetch the Markdown `/handoff-report` and finish with status, preview/live URLs, partial failures, skipped jobs, manual follow-ups and remediation prompts. Selecting a discovery revision does not select historical execution. Migrated cron jobs stay staged inactive until the customer reviews and runs the exact guarded activation SQL in the target SQL editor at cutover. Preserve source-disabled schedules. If staging errors withhold SQL, resolve them and refetch before activation; never invent SQL or enable every schedule. Reading reports never activates anything.
+10. Fetch the Markdown `/handoff-report` and finish with status, preview/live URLs, partial failures, skipped jobs, manual follow-ups and remediation prompts. Selecting a discovery revision does not select historical execution. Migrated cron jobs stay staged inactive until cutover. Once they are stopped on the old app, activate them after approval with `POST /migrations/{id}/backend/workflows` and action `ACTIVATE_SCHEDULES` (when `GET /migrations/{id}/backend` returns `schedules.canActivate: true`; copy `environmentId` and `projectRef`, send `expectedActivated: false`, `expectedTickActive: null`, `confirmed: true`), or have the customer run the exact guarded activation SQL in the target SQL editor. Both run the same SQL, so do only one. Preserve source-disabled schedules. If staging errors withhold SQL, resolve them and refetch before activation; never invent SQL or enable every schedule. Reading reports never activates anything.
 
 `pendingAction.type` can include `REVIEW_TARGET_CONFLICTS`, `WAIT_FOR_TARGET_CLEANUP`, `RETRY_TARGET_CLEANUP`, `RESOLVE_TARGET_CAPACITY` (the target ran out of room mid-import: present `preFlightGate.targetCapacity.remediation`, have the user add space in Supabase, then POST `/recheck-capacity`; the stopped job resumes after its last imported row — never retry it directly), `FIX_SOURCE_PAIRING` (the repository doesn't look like the chosen Base44 app's code: show `preFlightGate.triggeringSignals` and help create a new migration with the matching pair; `GET /base44/instances/{id}/apps?templateId=` suggests the app. POST `/confirm` with `gateChoice` `USE_REPOSITORY_ANYWAY` only when the user says the pair belongs together and confirms the action's `acknowledgement`), `CHOOSE_MIGRATION_STRATEGY`, `CONFIRM` (starts writes to the target — needs the user's own approval, never chained onto a strategy answer), `REVIEW_PHASE` / `REVIEW_DATA_ACCESS` (GUARDED stops — relay to the user, complete via `/migrations/jobs/{jobId}/complete` with their answer), `RESUME` (paused, waiting on a person — ask before resuming), `RETRY_OR_SKIP`, `PROVIDE_BASE44_SECRETS` / `PROVIDE_SECRETS` (the user enters values at `url`, the App secrets tab; when every secret already has a value the step comes back as `COMPLETE_MANUAL_JOB`), `RESOLVE_SCHEMA_GAP`, `CHOOSE_BACKEND_SWITCHOVER`, `CHOOSE_DATA_IMPORT_METHOD`, `CHOOSE_FRONTEND_DEPLOY`, and `COMPLETE_MANUAL_JOB`. Use its returned IDs and endpoint rather than reconstructing them from phase assumptions.
 
@@ -173,6 +173,7 @@ Some steps advance by themselves, so treat an "already done" answer as success r
 - `GET /connected-projects` with optional `syncMode`
 - `POST /connected-projects` with `{"migrationId": …, "syncMode": "AUTOMATIC" | "MANUAL", "confirmed": true}` sets up Continuous Sync for a migrated app (the migration's `ENABLE_CONTINUOUS_SYNC` step)
 - `GET /connected-projects/{id}`
+- `GET /connected-projects/{id}/connectors` — the external services the app depends on, per environment. Only `discoveryState: SUPPORTED` with no connections means it uses none
 - `POST /connected-projects/{id}/sync`
 - `GET /connected-projects/{id}/sync-runs`
 - `GET /connected-projects/{id}/sync-runs/{runId}`
@@ -180,9 +181,9 @@ Some steps advance by themselves, so treat an "already done" answer as success r
 - `POST /connected-projects/{id}/sync-runs/{runId}/confirm`
 - `POST /connected-projects/{id}/sync-runs/{runId}/retry`
 - `POST /connected-projects/{id}/sync-runs/{runId}/skip`
-- `PATCH /connected-projects/{id}/sync-mode`
+- `PATCH /connected-projects/{id}/sync-mode` — a project launched from a repository with no migration or Supabase link can use `AUTOMATIC` or `MANUAL`; its syncs apply frontend changes only
 
-Typical sync flow: inspect the project, trigger sync if authorized, identify the new run, and poll it. If it pauses for destructive review, show the `diffInventory`, SQL, summaries, and affected jobs. Ask the user whether to apply or skip destructive operations before confirming. Inspect all jobs before reporting completion.
+Typical sync flow: inspect the project, trigger sync if authorized, identify the new run, and poll it. If it pauses for destructive review, show the `diffInventory`, SQL, summaries, and affected jobs. Ask the user whether to apply or skip destructive operations before confirming. Inspect all jobs before reporting completion. If the run's `summary` says Supabase is disconnected, the frontend was deployed but the backend changes were held: have the user reconnect Supabase, then sync again.
 
 ## Inspect the Live Schema
 

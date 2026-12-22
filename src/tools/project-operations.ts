@@ -54,6 +54,23 @@ export function registerProjectOperationTools(server: McpServer, { apiFetch, toT
   );
 
   registerApiTool(server,
+    "get_connected_project_connectors",
+    "Read which external services a connected project's app depends on (for example Google or Dropbox connections), " +
+      "grouped by backend environment with the pipeline stages, including Live, that run on it. Check discoveryState " +
+      "first: only SUPPORTED with zero connections means the app uses none. INCOMPLETE lists what is known but may miss " +
+      "some; UNSUPPORTED_SOURCE, UNRESOLVED_APPLICATION, NOT_MIGRATED and NOT_AVAILABLE mean the inventory could not be " +
+      "read, so never report them as no dependencies. Each connection has a setup state (READY_TO_TEST, " +
+      "NEEDS_CREDENTIALS, NOT_INSTALLED, NEEDS_REVIEW, UNKNOWN) and a reason. READY_TO_TEST is not a verified " +
+      "sign-in. accountMode, clientOwnership, custody and confidence are separate facts; report UNKNOWN as unknown " +
+      "instead of inferring it. possiblyRemoved means the latest scan no longer finds it. Returns credential names, " +
+      "never values or user grants. Read-only: it does not contact the provider or set anything up. Use " +
+      "test_connection_credentials to check saved credentials.",
+    { id: z.string().uuid().describe("Connected project ID") },
+    { title: "Get connected project connectors", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/connectors`), toText),
+  );
+
+  registerApiTool(server,
     "build_connected_project_preview",
     "Build or refresh the project's live-tracking branch preview. Inspect get_connected_project_operations " +
       "and obtain explicit approval first: this can provision preview infrastructure and replace an " +

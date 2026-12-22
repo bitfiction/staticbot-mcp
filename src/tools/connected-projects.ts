@@ -15,7 +15,7 @@ export function registerConnectedProjectTools(server: McpServer, { apiFetch, toT
 registerApiTool(server,
   "list_connected_projects",
   "List all connected projects. A connected project is one app from a repository: its hosting and, once set up, Continuous Sync of changes to a target Supabase instance. " +
-  "Projects with syncMode NONE are hosting-only: importing a template (create_template) creates one, and Continuous Sync is not set up for it, so sync tools refuse it. " +
+  "Projects with syncMode NONE are hosting-only: importing a template (create_template) creates one, and Continuous Sync is not set up for it, so trigger_sync refuses it until sync is turned on: set_connected_project_sync_mode for an app with no migration or Supabase link, enable_continuous_sync for a migrated one. " +
   "After a migration completes, enable continuous sync to keep the target up-to-date with Lovable, Bolt, Base44, or Firebase changes.",
   {
     syncMode: z.enum(["AUTOMATIC", "MANUAL", "PAUSED", "NONE", "ARCHIVED"]).optional().describe("Filter by sync mode. NONE lists hosting-only projects."),
@@ -57,7 +57,7 @@ registerApiTool(server,
 
 registerApiTool(server,
   "trigger_sync",
-  "Trigger a manual sync for a connected project. Detects changes since the last sync (new database migrations, edge function updates, frontend changes) and applies them to the target Supabase instance and the project's Staticbot-selected deployment target. Optional redeployAllFunctions=true also replaces unchanged Base44 functions: explain this full function redeploy and obtain explicit approval before setting confirmed=true. Never force redeployment merely to bypass a failed sync. A queued result is not completion; monitor the returned sync run.",
+  "Trigger a manual sync for a connected project. Detects changes since the last sync (new database migrations, edge function updates, frontend changes) and applies them to the target Supabase instance and the project's Staticbot-selected deployment target. Optional redeployAllFunctions=true also replaces unchanged Base44 functions: explain this full function redeploy and obtain explicit approval before setting confirmed=true. Never force redeployment merely to bypass a failed sync. A queued result is not completion; monitor the returned sync run. If Supabase is disconnected, the run still deploys the frontend but holds the backend changes; read its summary with get_sync_run.",
   {
     id: z.string().uuid().describe("Connected project ID"),
     commitSha: z.string().optional().describe("Specific commit SHA to sync to (defaults to latest on branch)"),
@@ -93,7 +93,7 @@ registerApiTool(server,
 
 registerApiTool(server,
   "get_sync_run",
-  "Get details of a specific sync run including status, source and target repository versions, summary of changes, and error information. Use the returned version fields when explaining or reviewing the diff; do not infer them. Statuses: PENDING → IN_PROGRESS → COMPLETED/FAILED. Destructive migrations and merge conflicts can cause PAUSED_FOR_REVIEW. For merge conflicts use get_sync_merge_conflict, then offer resolve_sync_merge_with_ai or the returned free prompt.",
+  "Get details of a specific sync run including status, source and target repository versions, summary of changes, and error information. Use the returned version fields when explaining or reviewing the diff; do not infer them. Statuses: PENDING → IN_PROGRESS → COMPLETED/FAILED. COMPLETED does not always mean the backend was updated: when Supabase is disconnected, summary says which backend changes were held. Relay that, have the user reconnect Supabase at https://app.staticbot.dev/integrations, then offer trigger_sync to apply them. Destructive migrations and merge conflicts can cause PAUSED_FOR_REVIEW. For merge conflicts use get_sync_merge_conflict, then offer resolve_sync_merge_with_ai or the returned free prompt.",
   {
     projectId: z.string().uuid().describe("Connected project ID"),
     runId: z.string().uuid().describe("Sync run ID"),
@@ -247,7 +247,9 @@ registerApiTool(server,
 
 registerApiTool(server,
   "set_connected_project_sync_mode",
-  "Change a connected project's continuous-sync mode. AUTOMATIC syncs every push (and requires a Supabase backend), MANUAL syncs only when trigger_sync is called, PAUSED ignores pushes, and ARCHIVED stops syncing. " +
+  "Change a connected project's continuous-sync mode. AUTOMATIC syncs every push, MANUAL syncs only when trigger_sync is called, PAUSED ignores pushes, and ARCHIVED stops syncing. " +
+  "A project launched from a repository with no migration or Supabase link needs no backend: its syncs apply frontend changes only. " +
+  "A migrated or partly linked project whose sync is not set up is refused; use enable_continuous_sync with its migration ID instead. " +
   "IMPORTANT: Confirm the new mode with the user before calling this tool.",
   {
     id: z.string().uuid().describe("Connected project ID"),

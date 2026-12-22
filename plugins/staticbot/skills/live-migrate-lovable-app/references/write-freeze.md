@@ -39,5 +39,5 @@ Generate from the captured before-state; do not use a blanket `grant all`. In on
 - Source only, on recovery: set `active` to true on exactly the captured job IDs in `cron.job`.
 
 
-- **On the target after the final copy:** run everything except the cron step. Source job IDs are not target job IDs. At reopening use the final handoff report's guarded activation SQL when supplied; it preserves source-disabled jobs. Since this freeze marks originally active jobs disabled before export, reconcile the report with the captured pre-freeze state and agree any additional target-specific activation with the user before reopening. Never enable every target schedule.
+- **On the target after the final copy:** run everything except the cron step. Source job IDs are not target job IDs. At reopening use `operate_backend_workflows` with `ACTIVATE_SCHEDULES`, or the final handoff report's guarded activation SQL when supplied. Both run the same SQL, which preserves source-disabled jobs. Since this freeze marks originally active jobs disabled before export, reconcile the report with the captured pre-freeze state and agree any additional target-specific activation with the user before reopening. Never enable every target schedule.
 - **On the source:** run it only for pre-write recovery, or when the recovery period ends.

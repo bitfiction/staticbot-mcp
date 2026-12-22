@@ -1,5 +1,30 @@
 # V1 / MCP capability check — 2026-11-13
 
+## Weekly API review — 2026-12-22
+
+A review of the app's `main` from 2026-12-15 to 2026-12-22 found one new V1 route without a tool and
+several descriptions that no longer matched the API.
+
+| V1 operation | MCP tool | Bound to |
+| --- | --- | --- |
+| `GET /api/v1/connected-projects/{id}/connectors` | `get_connected_project_connectors` | read-only; names and states, never credential values |
+
+The contract snapshot had not been refreshed when the route was added on 2026-12-16, so the local parity
+check still passed. The app CI job that compares against the current contract is paused
+(`RUN_APP_CI_TESTS`). Until it runs again, check by hand:
+`node scripts/check-api-parity.mjs --openapi ../staticbot-app/docs/api/v1-route-contract.json`.
+
+Corrected guidance: frontend-only sync needs no Supabase backend; migrated cron jobs can be activated with
+`ACTIVATE_SCHEDULES` as well as the report's SQL; operator replies on bug reports; automatic selection of a
+single nested app on import; single-app Base44 tokens; backend changes held while Supabase is disconnected.
+`check-backend-operation-contracts.mjs` now covers `ACTIVATE_SCHEDULES`.
+
+Still open: the dashboard's "Launch my app" import connects GitHub previews and starts production with manual
+sign-off, but V1 template imports always pass `launch=false`. `create_template` cannot request it until V1
+accepts the option, so a non-migrated app launched through MCP defaults to automatic production promotion.
+
+Inventory: 179 V1 operations, 146 runtime tools, 156 covered routes, 23 tracked differences.
+
 ## Dashboard-only steps closed — 2026-12-12
 
 A parity review looked past route coverage (already enforced) at what agents dead-end on. Three

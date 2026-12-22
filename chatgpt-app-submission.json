@@ -1112,6 +1112,18 @@
         "destructiveHint": false
       }
     },
+    "get_connected_project_connectors": {
+      "justifications": {
+        "read_only_justification": "Only retrieves the services the project's app depends on and how far each connection's setup has got.",
+        "open_world_justification": "Reads Staticbot records without contacting the external services.",
+        "destructive_justification": "Does not create, change or remove a connection or credential."
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      }
+    },
     "build_connected_project_preview": {
       "justifications": {
         "read_only_justification": "Queues a new or refreshed preview build after explicit confirmation.",

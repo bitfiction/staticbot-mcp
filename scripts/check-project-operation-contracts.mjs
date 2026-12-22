@@ -43,6 +43,8 @@ const api = createHttpServer(async (request, response) => {
   if (request.url === `${projectPath}/audit`) return json(200, [{ eventType: "USER_ACTION", actor: "owner@example.com",
     actorType: "USER", oldStatus: "staticbot/live", newStatus: "main", detail: "LIVE_BRANCH_SWITCH: staticbot/live -> main",
     occurredAt: "2026-11-18T00:11:28.873Z" }]);
+  if (request.url === `${projectPath}/connectors`) return json(200, { connectedProjectId: id, discoveryState: "UNSUPPORTED_SOURCE",
+    applicationResolved: false, application: null, environments: [], connectionCount: 0, needingSetup: 0 });
   if (request.url === `${projectPath}/live-branch/mirror`) {
     if (body.expectedLiveBranch !== "main") return json(409, { message: "Branch targets changed" });
     return json(200, { liveBranch: "staticbot/live", redeployed: false, message: "Switched back; a catch-up sync started" });
@@ -90,6 +92,7 @@ try {
         ["reset_connected_project_webhook", { id, confirmed: true }],
         ["set_migration_live_site", { id, url: "" }],
         ["get_migration_live_commit_check", { id: "not-an-id" }],
+        ["get_connected_project_connectors", { id: "not-an-id" }],
       ]) assert.equal((await client.callTool({ name: tool, arguments: args })).isError, true);
       assert.equal(requests.length, beforeInvalid, "invalid or unconfirmed operations must not reach V1");
       const cases = [
@@ -100,6 +103,7 @@ try {
         ["get_migration_live_commit_check", { id }, "GET", `${migrationPath}/live-commit-check`],
         ["get_connected_project_operations", { id }, "GET", `${projectPath}/operations`],
         ["get_connected_project_audit", { id }, "GET", `${projectPath}/audit`],
+        ["get_connected_project_connectors", { id }, "GET", `${projectPath}/connectors`],
         ["build_connected_project_preview", { id, confirmed: true }, "POST", `${projectPath}/build-preview`],
         ["switch_connected_project_live_branch", liveSwitch, "POST", `${projectPath}/live-branch`],
         ["switch_connected_project_back_to_mirror", { ...branch, expectedLiveBranch: "main" }, "POST", `${projectPath}/live-branch/mirror`],
@@ -117,6 +121,8 @@ try {
         if (name === "OAuth") assert.equal(request.headers["x-staticbot-actor-subject"], actor.subject);
         if (method !== "GET") { const { id: _id, ...expectedBody } = args; assert.deepEqual(request.body, expectedBody); }
         if (tool === "get_migration_live_commit_check") assert.equal(result.structuredContent.result.verdict, "UNKNOWN");
+        if (tool === "get_connected_project_connectors") assert.equal(result.structuredContent.result.discoveryState,
+          "UNSUPPORTED_SOURCE", "an unreadable inventory must not look like an app with no dependencies");
         if (tool === "switch_connected_project_live_branch") assert.equal(result.structuredContent.result.redeployed, false);
         if (tool === "sync_connected_project_to_live") assert.equal(result.structuredContent.result.alreadyRunning, true);
         if (tool.endsWith("_webhook")) assert.equal(result.structuredContent.result.remoteDeletionVerified, false);

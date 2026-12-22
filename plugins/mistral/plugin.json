@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "staticbot",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Deploy web apps, migrate Lovable, Base44, Bolt and Firebase apps to infrastructure you control, and keep them synchronized, with explicit approval before any change.",
   "author": {
     "name": "BITFICTION, s.r.o.",

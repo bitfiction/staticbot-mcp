@@ -63,6 +63,12 @@ registerApiTool(server,
   "For an app in a subfolder, pass repoPath so the scan and deployment use that folder. Without it, if the root holds " +
   "no app and exactly one subfolder does, Staticbot selects that folder. Check the returned repoPath and tell the user " +
   "which folder was used. " +
+  "When the user wants to host this app, set launch=true, the same as Launch my app in the dashboard: production starts " +
+  "with manual sign-off, and for GitHub Staticbot registers a push webhook on the repository so the preview follows new " +
+  "commits. Tell the user about the webhook first. Omit launch for a migration or when the purpose is not decided. " +
+  "Launch setup is best-effort and never changes an existing pipeline, so afterwards read get_release_pipeline with the " +
+  "returned connectedProjectId: if production is not MANUAL, say so and offer set_release_gate. webhookConfigured in " +
+  "get_connected_project shows whether pushes are connected. " +
   "If scanIncomplete is true, show scanStatusMessage and resolve source access before deploying. " +
   "The response's connectedProjectId is the hosting-only project the import created for this app; use it with the connected-project tools. " +
   "The name is optional — if omitted, it's derived from the repo name.",
@@ -71,15 +77,17 @@ registerApiTool(server,
     name: z.string().optional().describe("Template name (derived from repo name if omitted)"),
     repoPath: z.string().optional().describe("Folder within the repository to scan and deploy, such as repo or apps/web. Omit for the repository root; a single app in a subfolder is then detected automatically."),
     sourceControlIntegrationInstanceId: z.string().uuid().optional().describe("The repository's integrationInstanceId from list_source_repositories — the account it is hosted in. Pass it whenever the repo came from discovery: with several accounts connected on one provider, only that account's token can read it."),
+    launch: z.boolean().optional().describe("True when importing an app to host: manual production sign-off and GitHub push previews. Defaults to false."),
   },
   { title: "Create template", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
-  async ({ repoLink, name, repoPath, sourceControlIntegrationInstanceId }) => {
-    const body: Record<string, string> = { repoLink };
+  async ({ repoLink, name, repoPath, sourceControlIntegrationInstanceId, launch }) => {
+    const body: Record<string, string | boolean> = { repoLink };
     if (name) body.name = name;
     if (repoPath !== undefined) body.repoPath = repoPath;
     if (sourceControlIntegrationInstanceId) {
       body.sourceControlIntegrationInstanceId = sourceControlIntegrationInstanceId;
     }
+    if (launch !== undefined) body.launch = launch;
     const data = await apiFetch("/api/v1/templates", {
       method: "POST",
       body: JSON.stringify(body),

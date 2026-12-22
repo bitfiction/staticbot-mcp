@@ -19,9 +19,10 @@ Corrected guidance: frontend-only sync needs no Supabase backend; migrated cron 
 single nested app on import; single-app Base44 tokens; backend changes held while Supabase is disconnected.
 `check-backend-operation-contracts.mjs` now covers `ACTIVATE_SCHEDULES`.
 
-Still open: the dashboard's "Launch my app" import connects GitHub previews and starts production with manual
-sign-off, but V1 template imports always pass `launch=false`. `create_template` cannot request it until V1
-accepts the option, so a non-migrated app launched through MCP defaults to automatic production promotion.
+`POST /api/v1/templates` and `create_template` now accept `launch`, matching the dashboard's "Launch my app":
+manual production sign-off and GitHub push previews. It defaults to false. An older app ignores the field, so
+release the app before the hosted MCP. Without `launch`, a non-migrated app still defaults to automatic
+production promotion.
 
 Inventory: 179 V1 operations, 146 runtime tools, 156 covered routes, 23 tracked differences.
 

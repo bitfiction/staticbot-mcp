@@ -1,0 +1,4 @@
+interface:
+  display_name: "Change My App"
+  short_description: "Change an app on Staticbot, commit by commit"
+  default_prompt: "Use $change-my-app to make a small change to my app and show me the preview."

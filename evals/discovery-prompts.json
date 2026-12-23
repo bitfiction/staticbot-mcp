@@ -346,5 +346,53 @@
     "kind": "direct",
     "prompt": "Inspect the projects sharing my Staticbot repository webhook and help me reset that webhook after I confirm the scope.",
     "expectedSkill": "sync-vibe-coded-app"
+  },
+  {
+    "id": "change-01",
+    "kind": "direct",
+    "prompt": "Change the headline on my Staticbot app and show me the preview.",
+    "expectedSkill": "change-my-app"
+  },
+  {
+    "id": "change-02",
+    "kind": "indirect",
+    "prompt": "Add a phone number field to the contact form in the app I host on Staticbot.",
+    "expectedSkill": "change-my-app"
+  },
+  {
+    "id": "change-03",
+    "kind": "direct",
+    "prompt": "Is the change I just pushed live on Staticbot yet?",
+    "expectedSkill": "change-my-app"
+  },
+  {
+    "id": "change-04",
+    "kind": "indirect",
+    "prompt": "Why isn't my last commit showing in the Staticbot preview?",
+    "expectedSkill": "change-my-app"
+  },
+  {
+    "id": "change-05",
+    "kind": "direct",
+    "prompt": "Fix the broken checkout button in my Staticbot app.",
+    "expectedSkill": "change-my-app"
+  },
+  {
+    "id": "change-06",
+    "kind": "indirect",
+    "prompt": "I moved my app off Lovable to Staticbot. Now help me add a dark mode.",
+    "expectedSkill": "change-my-app"
+  },
+  {
+    "id": "change-07",
+    "kind": "direct",
+    "prompt": "Follow commit 4f2a91c on Staticbot until the preview is ready.",
+    "expectedSkill": "change-my-app"
+  },
+  {
+    "id": "change-08",
+    "kind": "indirect",
+    "prompt": "Undo the change you made to my hosted app this morning.",
+    "expectedSkill": "change-my-app"
   }
 ]

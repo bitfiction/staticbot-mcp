@@ -100,6 +100,7 @@ export function probeCases(tool, overrides = {}) {
 }
 
 export const TOOL_PROBES = {
+  get_change_status: [{ id: FIXTURE_ID, commit: 'abc1234', branch: 'main', waitSeconds: 0 }],
   report_app_bug: [{ id: FIXTURE_ID, symptomText: 'Records are missing', waitSeconds: 0,
     whenNoticed: '2026-12-04T10:00:00Z', allowAiDiagnosis: false }],
   recheck_connected_project_preview: [{ id: FIXTURE_ID, expectedDeploymentId: FIXTURE_ID, expectedBuildKey: "a".repeat(64), expectedSettingsKey: "b".repeat(64) }],

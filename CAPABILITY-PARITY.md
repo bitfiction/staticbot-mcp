@@ -24,7 +24,10 @@ manual production sign-off and GitHub push previews. It defaults to false. An ol
 release the app before the hosted MCP. Without `launch`, a non-migrated app still defaults to automatic
 production promotion.
 
-Inventory: 179 V1 operations, 146 runtime tools, 156 covered routes, 23 tracked differences.
+`GET /api/v1/connected-projects/{id}/change-status` and `get_change_status` follow one pushed commit. The tool
+needs the app release that adds the route, so release the app before the hosted MCP.
+
+Inventory: 180 V1 operations, 147 runtime tools, 157 covered routes, 23 tracked differences.
 
 ## Dashboard-only steps closed — 2026-12-12
 

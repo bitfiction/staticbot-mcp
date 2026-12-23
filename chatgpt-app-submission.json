@@ -956,6 +956,18 @@
         "destructive_justification": "Does not delete, replace, approve or execute customer resources."
       }
     },
+    "get_change_status": {
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Reads where a pushed commit is between sync, preview build, sign-off and production; starts, builds and approves nothing.",
+        "open_world_justification": "Staticbot may ask the connected repository's Git provider whether one commit contains another.",
+        "destructive_justification": "Does not change the repository, the preview, the live site or any data."
+      }
+    },
     "trigger_sync": {
       "annotations": {
         "readOnlyHint": false,

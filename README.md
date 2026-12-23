@@ -42,6 +42,7 @@ This repository is also a Codex plugin. Its manifest bundles the Staticbot MCP s
 - `deploy-web-app-with-staticbot` deploys a repository without making the agent choose a cloud provider. Staticbot analyzes the repo, classifies the workload, and selects the supported AWS or Cloudflare target plus its customer-owned or Staticbot-managed ownership model.
 - `migrate-vibe-coded-app` moves Base44, Lovable, Bolt, or Firebase backends to customer-owned Supabase infrastructure with discovery and approval gates.
 - `sync-vibe-coded-app` keeps migrated projects synchronized while preserving destructive-change review.
+- `change-my-app` changes an app already on Staticbot through commits to its repository, and follows each commit to the preview and the live site.
 - `live-migrate-ai-built-app` cuts a live Lovable or Base44 app over to the migrated stack during a planned maintenance window: test migration, cutover plan, maintenance page, source write freeze, fresh final copy, verification, and domain switch. The builder-specific freeze steps are in `live-migrate-lovable-app` and `live-migrate-base44-app`.
 
 The general `staticbot` skill remains available as a direct REST API fallback.
@@ -239,6 +240,10 @@ Present every affected stage and the observed flags before using `operate_backen
 These controls manage Staticbot's migrated Base44 scheduler on Supabase Cloud, and `ACTIVATE_SCHEDULES`
 switches on the cron jobs a migration from any source staged inactive. Unknown outcomes remain unknown
 and are never retried automatically.
+
+`get_change_status` follows one pushed commit: waiting, syncing, building, in the preview, awaiting
+sign-off or live, with the reason for a wait or failure and the one next step. It reads only, and
+waits up to 45 seconds by default (90 with a longer client timeout) for the stage to change.
 
 For tracked feature branches, inspect `list_connected_project_previews` and
 `get_feature_branch_preview_settings`. A build requires the exact commit and build hint, including

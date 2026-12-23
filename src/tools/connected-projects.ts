@@ -1,8 +1,13 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
 
 import type { ToolContext } from "../context.js";
 import { apiToolResult, registerApiTool } from "../server/api-tool.js";
+
+interface ChangeStatusResponse {
+  change?: { stage: string; inProgress: boolean; pollAfterMs?: number | null };
+}
 
 /**
  * Registered on every transport. Bodies are unchanged from the original single-file server; the only
@@ -44,7 +49,7 @@ registerApiTool(server,
 
 registerApiTool(server,
   "list_connected_project_previews",
-  "List every tracked branch preview for a connected project, including the preview deployment ID, raw deployment status, preview URL, and dashboard status URL. Always use deploymentStatus to distinguish builds in progress from FAILED, ABORTED, or COMPLETED previews; hasPreview only means preview resources exist. For build-specific runtime evidence, read get_connected_project_preview_verification; COMPLETED is not proof of sign-in or workflows.",
+  "List every tracked branch preview for a connected project, including the preview deployment ID, raw deployment status, preview URL, and dashboard status URL. Always use deploymentStatus to distinguish builds in progress from FAILED, ABORTED, or COMPLETED previews; hasPreview only means preview resources exist. builtCommitSha is the commit the preview shows now, which stays behind lastCommitSha while a newer build is queued or failed; to follow one commit use get_change_status. For build-specific runtime evidence, read get_connected_project_preview_verification; COMPLETED is not proof of sign-in or workflows.",
   {
     id: z.string().uuid().describe("Connected project ID"),
   },
@@ -52,6 +57,47 @@ registerApiTool(server,
   async ({ id }) => {
     const data = await apiFetch(`/api/v1/connected-projects/${id}/branches`);
     return apiToolResult(data, toText);
+  }
+);
+
+registerApiTool(server,
+  "get_change_status",
+  "Follow one pushed commit to the live site: waiting, syncing, building, in the preview, awaiting sign-off or live. Use it after every push. " +
+  "Give the commit SHA (7 or more characters) and the branch it was pushed to; a branch alone means its newest commit. " +
+  "The answer is in change: stage, detail (what is happening and why), nextAction and nextStep (the one thing to do next), previewUrl, error and warning. " +
+  "Waits up to waitSeconds (default 45, maximum 90) and returns early when the stage changes. While change.inProgress is true, call it again; never push again to hurry it. " +
+  "previewUrl shows the change only from PREVIEW_READY on: before that it still serves builtCommitSha. PREVIEW_READY means built, not tested: open it or read get_connected_project_preview_verification. " +
+  "FAILED carries the error: fix it, push, and follow the new commit. Always tell the user about warning and about backend changes that syncSummary says were held. " +
+  "nextAction maps to: BUILD_PREVIEW build_connected_project_preview; BUILD_BRANCH_PREVIEW build_feature_branch_preview (nextStep names any preview it removes); RUN_SYNC trigger_sync; RETRY_SYNC retry_sync_run; REVIEW_SYNC get_sync_run with change.syncRunId, then confirm_sync_run; APPROVE_RELEASE get_release_pipeline, then approve_release; OPEN_PROJECT send the user to browserUrl. " +
+  "Each of those needs the user's approval first. This tool only reads.",
+  {
+    id: z.string().uuid().describe("Connected project ID"),
+    commit: z.string().trim().regex(/^[0-9a-fA-F]{7,64}$/, "A commit SHA of at least 7 characters").optional().describe("Commit SHA to follow"),
+    branch: z.string().trim().min(1).optional().describe("Branch it was pushed to"),
+    waitSeconds: z.number().int().min(0).max(90).default(45)
+      .describe("How long to wait for the stage to change. Above 45 only with a client request timeout over 90 seconds"),
+  },
+  { title: "Get change status", readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+  async ({ id, commit, branch, waitSeconds }, extra) => {
+    if (!commit && !branch) throw new Error("Give a commit or a branch");
+    const params = new URLSearchParams({ ...(commit ? { commit } : {}), ...(branch ? { branch } : {}) });
+    const path = `/api/v1/connected-projects/${id}/change-status?${params}`;
+    const deadline = Date.now() + waitSeconds * 1000;
+    let result = await apiFetch(path, { signal: extra.signal }) as ChangeStatusResponse;
+    const first = result?.change?.stage;
+    while (result?.change?.inProgress && result.change.stage === first && !extra.signal.aborted) {
+      const pause = Math.max(result.change.pollAfterMs ?? 10000, 1000);
+      if (Date.now() + pause >= deadline) break;
+      try {
+        await delay(pause, undefined, { signal: extra.signal });
+        result = await apiFetch(path, {
+          signal: AbortSignal.any([extra.signal, AbortSignal.timeout(Math.max(1000, deadline - Date.now()))]),
+        }) as ChangeStatusResponse;
+      } catch {
+        break; // The last answer still holds; a failed re-read must not lose it.
+      }
+    }
+    return apiToolResult(result, toText);
   }
 );
 

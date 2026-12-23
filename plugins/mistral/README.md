@@ -31,6 +31,8 @@ under verification. Never put a client secret or token in the plugin. See the
   - `live-migrate-ai-built-app`, `live-migrate-lovable-app`, `live-migrate-base44-app`: plan a
     production cutover for an app that already has users.
   - `sync-vibe-coded-app`: review and apply Continuous Sync runs.
+  - `change-my-app`: change an app already on Staticbot and follow each commit to the preview and the
+    live site.
 
 ## What the Staticbot tools can do
 

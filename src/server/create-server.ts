@@ -24,7 +24,7 @@ import { registerStackTools } from "../tools/stacks.js";
 import { registerTemplateTools } from "../tools/templates.js";
 
 export const SERVER_NAME = "staticbot";
-export const SERVER_VERSION = "1.10.0";
+export const SERVER_VERSION = "1.11.0";
 
 /**
  * The tool registry, shared by every transport.

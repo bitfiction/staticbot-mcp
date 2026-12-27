@@ -13,11 +13,17 @@ Set up Staticbot in this coding agent using the guide at https://github.com/bitf
 [INSTALL.md](INSTALL.md) has a section for each agent. Claude Code signs in through the browser;
 Codex and other agents use a Staticbot API key for now.
 
+## Use Staticbot in ChatGPT or Claude
+
+For ChatGPT, [open Staticbot in the ChatGPT plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6ae3b22b73dc8191b2830ef4b1770d7d), choose **Add**, and sign in to Staticbot. For Claude, [open Staticbot in Claude's plugin directory](https://claude.ai/plugins/id/e18c52ab-b343-4b2c-8cc1-a2f717f73cc8%40anthropic-plugin-directory), choose **Add**, and sign in. These native plugins connect to Staticbot's hosted server; no API key or local process is needed.
+
+Follow the [ChatGPT connection walkthrough](https://www.staticbot.dev/platform/connect/chatgpt) or [Claude connection walkthrough](https://www.staticbot.dev/platform/connect/claude) for screenshots, manual connector setup, and the migration prompt. After connecting, try a read-only request such as “Use Staticbot to check my account status and list missing connections. Don't change anything.” To start a migration rehearsal, ask “Guide me through a test migration for my Lovable app. Explain each step and stop for my approval before making changes.”
+
 ## Two ways to connect
 
-**Connect the hosted server.** ChatGPT and Claude chat use Staticbot's
-[registered OAuth clients](#hosted-oauth) at this endpoint, and so does the Claude Code plugin;
-Lovable's Connectors screen registers itself.
+**Connect the hosted server.** ChatGPT and Claude chat use their native plugins linked above, or
+their manual connector setup, through Staticbot's registered OAuth clients at this endpoint. The
+Claude Code plugin also uses the hosted server; Lovable's Connectors screen registers itself.
 
 ```text
 https://mcp.staticbot.dev/mcp
@@ -26,8 +32,8 @@ https://mcp.staticbot.dev/mcp
 Sign in to Staticbot and review the requested access. If you need an account, choose Register or
 sign in with Google.
 
-**Run it locally** — for clients that launch MCP servers as a local process. Needs Node.js 20 or
-newer and a Staticbot API key from
+**Run it locally** — for coding agents or other clients that launch MCP servers as a local process.
+This is the API-key workflow documented below; it needs Node.js 20 or newer and a Staticbot API key from
 [app.staticbot.dev/developer](https://app.staticbot.dev/developer).
 
 Both transports share a tool registry, and the npm package and hosted deployment can be on

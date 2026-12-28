@@ -6,7 +6,7 @@ import {
   getDefaultEnvironment,
 } from "@modelcontextprotocol/sdk/client/stdio.js";
 
-const expectedToolCount = 147;
+const expectedToolCount = 149;
 const expectedTools = [
   "enable_continuous_sync",
   "get_deployment_runtime_logs",
@@ -38,6 +38,8 @@ const expectedTools = [
   "check_connected_project_cutover",
   "copy_connected_project_late_changes",
   "mark_cutover_conflicts_reviewed",
+  "get_data_comparison",
+  "start_data_comparison",
   "get_account_status",
   "scan_website",
   "get_website_scan",

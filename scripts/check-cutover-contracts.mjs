@@ -24,6 +24,14 @@ const fixture=createHttpServer(async (req,res)=>{
       switchState:'UNKNOWN',checking:true,drift:{state:'UNREADABLE',truncated:true},copy:{canStart:false}});
   if(req.url.endsWith('/cutover/copy')) return send(202,{runId:id,status:'IN_PROGRESS',message:'Copy queued'});
   if(req.url.endsWith('/cutover/conflicts/reviewed')) return send(200,{available:true,copy:{canMarkReviewed:false}});
+  if(req.url===`/api/v1/connected-projects/${id}/data-comparisons`) {
+    if(req.method==='GET') return send(200,{available:true,unavailableReason:null,canStart:true,tables:['Company'],
+      maxTables:200,latest:{runId:id,status:'IN_PROGRESS',startedAt:'2026-12-28T00:00:00Z',finishedAt:null,
+        complete:false,recordsRead:12,failure:null,tables:[{name:'Company',base44:8,supabase:9,identical:8,
+        missing:0,different:0,supabaseOnly:1,needsReview:0}]},limitations:'Counts only.',
+      browserUrl:`https://app.example.invalid/connected-projects/${id}/switch?view=review`});
+    return send(202,{runId:id});
+  }
   send(404,{detail:'Unexpected route'});
 });
 await new Promise((resolve,reject)=>{fixture.once('error',reject);fixture.listen(0,'127.0.0.1',resolve);});
@@ -71,6 +79,31 @@ try {
       await ok('mark_cutover_conflicts_reviewed',{id,expectedState:version,confirmed:true});
       assert.deepEqual(requests.at(-1).body,{expectedState:version,confirmed:true});
       assert.equal(requests.at(-1).path,`/api/v1/connected-projects/${id}/cutover/conflicts/reviewed`);
+      assert.equal(descriptor('get_data_comparison').annotations.readOnlyHint,true);
+      assert.equal(descriptor('get_data_comparison').annotations.destructiveHint,false);
+      assert.equal(descriptor('get_data_comparison').annotations.openWorldHint,false);
+      assert.equal(descriptor('start_data_comparison').annotations.readOnlyHint,false);
+      assert.equal(descriptor('start_data_comparison').annotations.destructiveHint,false);
+      assert.equal(descriptor('start_data_comparison').annotations.openWorldHint,false);
+      const beforeComparisonRead=requests.length;
+      const comparison=await ok('get_data_comparison',{id});
+      assert.equal(comparison.latest.status,'IN_PROGRESS');
+      assert.equal(comparison.latest.tables[0].supabaseOnly,1);
+      assert.equal(comparison.browserUrl,`https://app.example.invalid/connected-projects/${id}/switch?view=review`);
+      assert.equal(requests.length,beforeComparisonRead+1,'Reading counts must be a single read');
+      assert.equal(requests.at(-1).method,'GET');assert.equal(requests.at(-1).body,null);
+      const beforeAllTables=requests.length;
+      const allTables=await ok('start_data_comparison',{id});
+      assert.equal(allTables.runId,id);
+      assert.equal(requests.length,beforeAllTables+1,'Start must not implicitly read or copy');
+      assert.equal(requests.at(-1).method,'POST');assert.equal(requests.at(-1).body,null,'All-tables start sends no entities');
+      await ok('start_data_comparison',{id,entities:['Company','Contact']});
+      assert.deepEqual(requests.at(-1).body,{entities:['Company','Contact']},'Entities only when the user named tables');
+      assert.equal(requests.at(-1).path,`/api/v1/connected-projects/${id}/data-comparisons`);
+      const beforeInvalidEntities=requests.length;
+      for(const args of [{id,entities:[]},{id,entities:'Company'}])
+        assert.equal((await call('start_data_comparison',args)).isError,true,`start_data_comparison: invalid input must fail`);
+      assert.equal(requests.length,beforeInvalidEntities,'Invalid entities must never reach HTTP');
       const beforeInvalid=requests.length;
       for(const [tool,args] of [
         ['copy_connected_project_late_changes',{id,mode:'INSERT_ONLY',expectedState:version}],
@@ -95,5 +128,5 @@ try {
       }
     } finally {await client.close();await server.close();}
   }
-  console.log(`Cutover contracts passed: ${calls} tool calls across API-key and OAuth contexts, exact-state forwarding, explicit modes/approval, unknown evidence and no automatic copy/review/retry`);
+  console.log(`Cutover contracts passed: ${calls} tool calls across API-key and OAuth contexts, exact-state forwarding, explicit modes/approval, unknown evidence, counts-only comparison reads and no automatic copy/review/retry`);
 } finally {await new Promise(resolve=>fixture.close(resolve));}

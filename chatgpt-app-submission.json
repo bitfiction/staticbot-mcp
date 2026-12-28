@@ -1508,6 +1508,30 @@
         "destructive_justification": "Advances the source window past the reviewed copy. Requires explicit user attestation and the exact inspected copy/result snapshot, reauthorized under locks."
       }
     },
+    "get_data_comparison": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads stored comparison counts and comparable table names; it never starts, finishes or changes a comparison and never returns records.",
+        "open_world_justification": "Reads Staticbot state only; it does not query Base44 or Supabase and changes no external system.",
+        "destructive_justification": "Changes nothing; records stay in the browser at the returned link, and the counts carry no ready-to-go-live verdict."
+      }
+    },
+    "start_data_comparison": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Creates a comparison run that reads the source and target with the project's own credentials and records counts; it changes no records.",
+        "open_world_justification": "Reads Base44 and the migrated Supabase but writes no record, website or external system; nothing the public can see changes.",
+        "destructive_justification": "Changes no records in either system and can be replaced by a later comparison; it only holds the project's other operations while it runs."
+      }
+    },
     "get_sign_in_page": {
       "annotations": {
         "readOnlyHint": true,

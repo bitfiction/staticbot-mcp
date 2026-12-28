@@ -64,4 +64,34 @@ export function registerCutoverTools(server: McpServer, { apiFetch, toText }: To
     { title: "Mark cutover conflicts reviewed", readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     async ({ id, ...body }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/cutover/conflicts/reviewed`,
       { method: "POST", body: JSON.stringify(body) }), toText));
+
+  registerApiTool(server, "get_data_comparison",
+    "Read the latest Base44-to-Supabase data comparison of a migrated Base44 project: the comparable " +
+    "tables, the latest run's status and its per-table counts (base44, supabase, identical, missing, " +
+    "different, supabaseOnly, needsReview). Records, field names and values are never returned; records " +
+    "stay in the browser at browserUrl. The counts cover table data only: user accounts are not compared, " +
+    "files are compared by link, not content, access rules, functions and sign-in are not checked, and " +
+    "records written after the comparison started may be missing from the counts. supabaseOnly is not an " +
+    "error: it can be a new record or one deleted from Base44. There is no ready-to-go-live verdict; read " +
+    "limitations aloud so the user knows what the counts do not cover. unavailableReason names the fix " +
+    "(reconnect Base44 or Supabase) when a comparison cannot start. canStart follows the signed-in person's " +
+    "role, not your access. Reading changes nothing, including a comparison still running; poll this after " +
+    "start_data_comparison returns a runId.",
+    { id }, { title: "Get data comparison", readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    async ({ id }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/data-comparisons`), toText));
+
+  registerApiTool(server, "start_data_comparison",
+    "Start a read-only comparison of every table the migration imported, or the named ones, between " +
+    "Base44 and the project's migrated Supabase. It changes no records, but holds the project while it " +
+    "runs: other project operations are refused and queued syncs wait, and a second start returns 409 — " +
+    "inspect the current run with get_data_comparison instead of retrying. Tell the user a comparison is " +
+    "starting and what it holds up. Returns 202 with a runId, not a result; poll get_data_comparison until " +
+    "the latest run completes. Starting needs write access and the person's role must allow it: canStart " +
+    "follows the person's role and can be true for an assistant that may only read, so it is not proof " +
+    "that you may start.",
+    { id, entities: z.array(z.string().min(1)).min(1).max(200).optional()
+        .describe("Tables to compare, only when the user named them; omit to compare every imported table") },
+    { title: "Start data comparison", readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    async ({ id, entities }) => apiToolResult(await apiFetch(`/api/v1/connected-projects/${id}/data-comparisons`,
+      entities ? { method: "POST", body: JSON.stringify({ entities }) } : { method: "POST" }), toText));
 }

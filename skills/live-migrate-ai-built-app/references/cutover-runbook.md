@@ -63,8 +63,9 @@ Each phase lists steps and an exit criterion. Update the state file as you go. S
 
 1. Present the preview evidence of the final migration. Any `problems` entry marked blocking (for example a grant gap) is a no-go until fixed.
 2. Compare row counts per table or entity and the newest records between source and target. Compare file counts per bucket.
-3. The user signs in with real test accounts through each supported login method, checks that one user cannot see another user's data, and runs the critical journeys on the final migration's preview URL. With approach A the real domain shows maintenance until reopening. With approach B it still points at the builder.
-4. Confirm that integration callbacks (OAuth redirect URLs, payment webhooks, email links) point at the production domain.
+3. For a migrated Base44 app, also run Staticbot's own comparison before the switch: start it with `start_data_comparison` (every imported table unless the user named specific ones) and tell the user it is starting, because it holds other project operations while it runs. Poll `get_data_comparison` until the latest run completes, then present the per-table counts with their limits: user accounts are not compared, files are compared by link, access rules and sign-in are not checked, and supabaseOnly rows are not errors. Send the user to the returned `browserUrl` in the dashboard to see and settle the differing records; counts alone are not a go verdict.
+4. The user signs in with real test accounts through each supported login method, checks that one user cannot see another user's data, and runs the critical journeys on the final migration's preview URL. With approach A the real domain shows maintenance until reopening. With approach B it still points at the builder.
+5. Confirm that integration callbacks (OAuth redirect URLs, payment webhooks, email links) point at the production domain.
 
 **Exit:** the user records go. On no-go before the abort deadline, fix and re-verify. After the deadline, run the pre-write recovery below.
 

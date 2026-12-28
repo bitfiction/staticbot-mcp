@@ -8,7 +8,7 @@ and it publishes the title both as the descriptor's top-level `title` and inside
 are short sentence-case labels derived from the tool name ("Roll back website"); the smoke test fails
 on a missing, duplicated or mismatched title.
 
-139 tools: **67 read-only**, **39 destructive**, **56 that can change public or external state**.
+149 tools: **73 read-only**, **42 destructive**, **63 that can change public or external state**.
 (Counts are measured from the built server, not maintained by hand — see "Keeping this honest" below.)
 
 ## How each is decided
@@ -51,6 +51,12 @@ Deliberately **not** destructive, and worth knowing why:
   carries the same hints.
 - `get_app_secrets` only reads which secrets a migrated app uses and whether each has a value — names
   and states, never a value. No tool writes secret values: the user enters them in the dashboard.
+- `get_data_comparison` / `start_data_comparison` cover the counts-only Base44–Supabase comparison. The read
+  returns stored counts only — the API's read path never finishes a running comparison — so it is read-only.
+  Starting creates a run that reads Base44 and Supabase with the project's own credentials but changes no
+  record and nothing public, so it is not read-only yet neither destructive nor open-world; a run can be
+  replaced by a later comparison, and its only lasting effect is holding the project's other operations while
+  it runs. Records never cross the API boundary; the dashboard link is where they are opened.
 - `test_connection_credentials` is read-only and open-world: it asks Google's or Dropbox's token endpoint
   whether it recognises the OAuth client the user saved for one account connection, using a deliberately
   invalid authorization code. Nothing is saved or changed, it takes no credential value, and it returns only

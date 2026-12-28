@@ -1,5 +1,34 @@
 # V1 / MCP capability check — 2026-11-13
 
+## Data comparison counts and the switch guide — 2026-12-28
+
+The app's `1.9.381` release added four connected-project routes: two for the counts-only data
+comparison and two for the switch guide. The comparison routes get MCP tools now, per the app's
+comparison plan (`docs/follow-ups/2026-12-27-data-comparison-api-and-mcp.md`, Handover C); the
+switch-guide routes are recorded below as deferrals.
+
+| V1 operation | MCP tool | Bound to |
+| --- | --- | --- |
+| `GET /api/v1/connected-projects/{id}/data-comparisons` | `get_data_comparison` | read-only; table names and counts only, never records, field names or values |
+| `POST /api/v1/connected-projects/{id}/data-comparisons` | `start_data_comparison` | starts a run that changes no records but holds the project; `entities` only when the user named tables |
+
+Reading counts needs `VIEW` — viewers and read-only assistants included, wider than the dashboard,
+whose comparison page also opens records; starting needs `OPERATE_PRODUCTION` and write access.
+The view's `limitations` field says what the counts do not cover (user accounts, file content,
+access rules, functions, sign-in, records written after `startedAt`), because an assistant would
+otherwise fill that gap; there is no ready-to-go-live verdict. `unavailableReason` and `failure`
+are fixed codes, never raw worker errors. Reading never finishes a running comparison — the app's
+V1 read path has no side effects, so the tool is honestly read-only. `check-cutover-contracts.mjs`
+covers both tools in the API-key and OAuth contexts, including the empty-`entities` rejection and
+that starting sends `entities` only when the user named tables.
+
+| Deferred V1 route | Context and remaining work |
+| --- | --- |
+| `GET /api/v1/connected-projects/{}/switch-guide` | The released app's switch-guide read: the seven-step guide, its ticked steps and the latest comparison counts, side-effect free under `VIEW`. An MCP tool is a later task; use the dashboard meanwhile. |
+| `POST /api/v1/connected-projects/{}/switch-guide/ticks` | Records a guide step as done; the route requires `DEVELOP` and an explicit `confirmed` by a person. Defer the MCP mutation until the exact-step confirmation contract is reviewed. Use the dashboard meanwhile. |
+
+Inventory: 184 V1 operations, 149 runtime tools, 159 covered routes, 25 tracked differences.
+
 ## Weekly API review — 2026-12-22
 
 A review of the app's `main` from 2026-12-15 to 2026-12-22 found one new V1 route without a tool and

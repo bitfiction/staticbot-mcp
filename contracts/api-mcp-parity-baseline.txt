@@ -35,3 +35,8 @@ POST /api/v1/migrations/{}/table-access/operations/{}/restore
 GET /api/v1/connected-projects/{}/table-access-protection
 PUT /api/v1/connected-projects/{}/table-access-protection
 POST /api/v1/connected-projects/{}/sync-runs/{}/recheck-security
+
+# Switch-guide reading and ticking: dashboard workflow until MCP has a reviewed tick/confirmation
+# contract. Their tools are a later task. See CAPABILITY-PARITY.md (2026-12-28 comparison tools).
+GET /api/v1/connected-projects/{}/switch-guide
+POST /api/v1/connected-projects/{}/switch-guide/ticks

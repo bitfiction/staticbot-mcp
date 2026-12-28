@@ -158,6 +158,7 @@ The server groups its tools around user outcomes:
 - Migrate Lovable, Bolt, Firebase, and Base44 projects to Supabase targets
 - Inspect migration discovery results and guide users through approval and choice gates
 - Set a migration's live-app URL, read its scan and inspect retained live-commit comparisons
+- Compare Base44 and migrated Supabase data table by table, counts only, before a switch
 - Create previews and download portable migration packages
 - Build connected-project previews, switch live deployment to the builder branch, or sync a migration preview onto live
 - Inspect shared repository-webhook scope and explicitly set up, reset or disable GitHub push automation
@@ -282,6 +283,16 @@ never retry an unknown outcome automatically.
 conflicts. It advances Staticbot's watch window and does not repair database records. Partial
 conflict lists require review of the remaining results in the dashboard. These additions need
 the corresponding backend and hosted MCP release before clients can use them.
+
+`get_data_comparison` reads the latest Base44-to-Supabase comparison as counts only: comparable
+tables, run status and per-table Base44/Supabase/identical/missing/different/supabaseOnly/needsReview
+numbers. Records stay in the browser at the returned `browserUrl`. User accounts are not compared,
+files are compared by link, access rules and sign-in are not checked, `supabaseOnly` is not an error,
+and the counts are no ready-to-go-live verdict — say what `limitations` lists. `start_data_comparison`
+starts a comparison of every imported table, or the ones the user named. It changes no records but
+holds the project while it runs: other operations are refused, queued syncs wait, and a second start
+returns 409. Poll `get_data_comparison` after the returned `runId`. Reading counts needs read access;
+starting needs write access and the person's role. These routes need the app's `1.9.381` release or newer.
 
 ## Example requests
 

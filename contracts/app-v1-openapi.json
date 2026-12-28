@@ -255,6 +255,30 @@
         }
       }
     },
+    "/api/v1/connected-projects/{id}/data-comparisons" : {
+      "parameters" : [ {
+        "name" : "id",
+        "in" : "path",
+        "required" : true,
+        "schema" : {
+          "type" : "string"
+        }
+      } ],
+      "get" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
+      },
+      "post" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
+      }
+    },
     "/api/v1/connected-projects/{id}/feature-branch-previews" : {
       "parameters" : [ {
         "name" : "id",
@@ -477,6 +501,23 @@
         }
       },
       "put" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
+      }
+    },
+    "/api/v1/connected-projects/{id}/switch-guide" : {
+      "parameters" : [ {
+        "name" : "id",
+        "in" : "path",
+        "required" : true,
+        "schema" : {
+          "type" : "string"
+        }
+      } ],
+      "get" : {
         "responses" : {
           "default" : {
             "description" : "See the runtime OpenAPI specification."
@@ -1992,6 +2033,23 @@
       }
     },
     "/api/v1/connected-projects/{id}/setup-webhook" : {
+      "parameters" : [ {
+        "name" : "id",
+        "in" : "path",
+        "required" : true,
+        "schema" : {
+          "type" : "string"
+        }
+      } ],
+      "post" : {
+        "responses" : {
+          "default" : {
+            "description" : "See the runtime OpenAPI specification."
+          }
+        }
+      }
+    },
+    "/api/v1/connected-projects/{id}/switch-guide/ticks" : {
       "parameters" : [ {
         "name" : "id",
         "in" : "path",

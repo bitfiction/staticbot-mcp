@@ -6,10 +6,12 @@ import { logEvent } from "../log.js";
 import { createServer } from "../server/create-server.js";
 import type { HostedConfig } from "./config.js";
 import { createDelegatedContext, recordClientConnection, type McpClientInfo } from "./context.js";
+import { createServerCardHandler } from "./server-card.js";
 import { createServiceTokenProvider } from "./service-token.js";
 import { createTokenVerifier, TokenVerificationError, type Actor } from "./token-verifier.js";
 
 const MCP_PATH = "/mcp";
+const SERVER_CARD_PATH = `${MCP_PATH}/server-card`;
 const PROTECTED_RESOURCE_PATH = "/.well-known/oauth-protected-resource";
 const OPENAI_APPS_CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
 
@@ -35,6 +37,7 @@ interface RequestLogContext {
 export function createHostedServer(config: HostedConfig) {
   const verifyToken = createTokenVerifier(config);
   const serviceToken = createServiceTokenProvider(config);
+  const handleServerCard = createServerCardHandler(config.mcpResource);
 
   /**
    * How an unauthenticated client discovers where to authenticate. Without the `resource_metadata`
@@ -189,6 +192,10 @@ export function createHostedServer(config: HostedConfig) {
         scopes_supported: ["staticbot:read", "staticbot:write"],
         bearer_methods_supported: ["header"],
       }));
+      return;
+    }
+
+    if (path === SERVER_CARD_PATH && handleServerCard(req, res)) {
       return;
     }
 

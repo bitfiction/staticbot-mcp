@@ -42,6 +42,19 @@ supported scopes. A 401 carries `WWW-Authenticate: Bearer resource_metadata="…
 without that hint the client has a 401 and nowhere to go, and the connect flow stalls before it
 starts.
 
+## Server card
+
+`GET /mcp/server-card` returns the public [MCP Server Card](https://github.com/modelcontextprotocol/ext-server-card)
+(SEP-2127): name, version, description and the `/mcp` address. `www.staticbot.dev/.well-known/ai-catalog.json`
+points at it, so deploy this server before a website that links to a new card address.
+
+- No sign-in, open CORS and an `ETag`, as the specification asks. It changes nothing about `/mcp`.
+- It is public: no tool list, no internal address, nothing from configuration except `MCP_RESOURCE`.
+- The version and protocol versions come from the running code. The rest repeats `server.json`, and
+  `npm run validate:hosted` fails when the two differ.
+- `name` is the registry name, because the card requires `namespace/name`. Connected clients still see
+  `serverInfo.name` = `staticbot`.
+
 ## OpenAI domain verification
 
 Set `OPENAI_APPS_CHALLENGE_TOKEN` to the single public verification token generated

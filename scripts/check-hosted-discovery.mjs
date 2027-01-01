@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { loadConfig } from "../dist/hosted/config.js";
 import { createHostedServer } from "../dist/hosted/http.js";
+import { SERVER_VERSION } from "../dist/server/create-server.js";
 
 const config = {
   mcpResource: "https://mcp.example.invalid/mcp",
@@ -82,4 +84,46 @@ test("configuration refuses multiple verification tokens and never echoes their 
     for (const key of Object.keys(process.env)) if (!(key in saved)) delete process.env[key];
     Object.assign(process.env, saved);
   }
+});
+
+test("the server card is public, matches server.json and leaves /mcp protected", async () => {
+  const registry = JSON.parse(readFileSync(new URL("../server.json", import.meta.url), "utf8"));
+  await withServer({}, async (base) => {
+    const response = await fetch(`${base}/mcp/server-card`);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "application/mcp-server-card+json");
+    assert.equal(response.headers.get("access-control-allow-origin"), "*");
+    assert.equal(response.headers.get("access-control-expose-headers"), "ETag");
+    assert.equal(response.headers.get("cache-control"), "public, max-age=3600");
+    const text = await response.text();
+    const card = JSON.parse(text);
+    for (const field of ["name", "title", "description", "repository"]) {
+      assert.deepEqual(card[field], registry[field], field);
+    }
+    assert(card.description.length <= 100);
+    assert.equal(card.version, SERVER_VERSION);
+    assert.equal(card.remotes.length, 1);
+    assert.equal(card.remotes[0].type, "streamable-http");
+    assert.equal(card.remotes[0].url, config.mcpResource);
+    assert(card.remotes[0].supportedProtocolVersions.includes("2025-11-25"));
+    for (const setting of ["issuer", "jwksUrl", "apiUrl", "serviceClientId", "serviceClientSecret"]) {
+      assert(!text.includes(config[setting]), `${setting} must not be public`);
+    }
+
+    const etag = response.headers.get("etag");
+    const cached = await fetch(`${base}/mcp/server-card`, { headers: { "If-None-Match": etag } });
+    assert.equal(cached.status, 304);
+    assert.equal(cached.headers.get("etag"), etag);
+    const stale = await fetch(`${base}/mcp/server-card`, { headers: { "If-None-Match": '"other"' } });
+    assert.equal(stale.status, 200);
+    const head = await fetch(`${base}/mcp/server-card`, { method: "HEAD" });
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), "");
+    const preflight = await fetch(`${base}/mcp/server-card`, { method: "OPTIONS" });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("access-control-allow-methods"), "GET");
+
+    assert.equal((await fetch(`${base}/mcp/server-card`, { method: "POST" })).status, 404);
+    assert.equal((await fetch(`${base}/mcp`)).status, 401);
+  });
 });

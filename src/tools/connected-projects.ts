@@ -257,7 +257,7 @@ registerApiTool(server,
   "skip_sync_run",
   "Skip all failed jobs in a connected-project sync run, marking them completed with `skipped=true`. The run must be FAILED. " +
   "WARNING: this is PERMANENT, not a deferral. The run completes, so the next sync diffs from this run's commit and the skipped migrations are never re-detected — they stay in the repo, absent from the live database, and nothing reports the divergence afterwards. " +
-  "Prefer retry_sync_run: most sync failures are transient (expired token, upstream 5xx, timeout), and re-applying a migration that already landed is safe — it is detected as already-existing rather than failing. " +
+  "Prefer retry_sync_run: most sync failures are transient (expired token, upstream 5xx, timeout), and a SQL file that already ran is not run again. " +
   "The API returns 400 unless acknowledged is true; show the user the returned consequence and get explicit approval, then re-send. Never set acknowledged just to clear the error.",
   {
     projectId: z.string().uuid().describe("Connected project ID"),

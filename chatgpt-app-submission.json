@@ -1688,6 +1688,18 @@
         "open_world_justification": "The worker interacts with the connected repository and deployment workflow."
       }
     },
+    "recheck_native_migration": {
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": true
+      },
+      "justifications": {
+        "read_only_justification": "Requeues a paused SQL job on the connected project.",
+        "destructive_justification": "Resolving the hold can resume pending database changes. Explicit confirmation is required.",
+        "open_world_justification": "The worker checks the connected Supabase project and repository."
+      }
+    },
     "recheck_sync_merge_conflict": {
       "annotations": {
         "readOnlyHint": false,

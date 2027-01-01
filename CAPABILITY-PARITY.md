@@ -585,3 +585,14 @@ successful portal scans.
 4. Refresh the hosted submission package and portal tool scan before recording the final demo.
 
 No deployment or submission was performed as part of this source change.
+
+## Supabase migration history review
+
+`get_sync_run` and `list_sync_runs` surface `nativeReview` on a held run. Use the job ID
+from that review with `recheck_native_migration` after the user verifies the evidence and
+authorizes resuming pending work. The tool requires confirmation. A stale job or an older
+app without this route must stop the operation. Never fall back to approval or skip.
+
+Refreshing the contract also surfaced three previously untracked access-check operations.
+Reading the questionnaire, starting a scan and saving customer answers remain dashboard
+workflows pending a separate MCP design for reviewed answers and scan results.

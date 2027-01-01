@@ -40,3 +40,9 @@ POST /api/v1/connected-projects/{}/sync-runs/{}/recheck-security
 # contract. Their tools are a later task. See CAPABILITY-PARITY.md (2026-12-28 comparison tools).
 GET /api/v1/connected-projects/{}/switch-guide
 POST /api/v1/connected-projects/{}/switch-guide/ticks
+
+# Existing database access questionnaire and scans remain in the dashboard.
+# These have separate answer and scan lifecycles from migration history review.
+GET /api/v1/connected-projects/{}/access-check
+POST /api/v1/connected-projects/{}/access-check
+POST /api/v1/connected-projects/{}/access-check/answers

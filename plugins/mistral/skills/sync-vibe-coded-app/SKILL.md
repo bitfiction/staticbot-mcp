@@ -17,6 +17,7 @@ Read [references/sync-workflow.md](references/sync-workflow.md) for the tool seq
 - A request to review sync changes does not authorize applying them. Trigger a new run only when requested.
 - Use repository versions returned by Staticbot; do not infer commits or claim a diff was applied before the run completes.
 - For replay merge conflicts, call `get_sync_merge_conflict` for the shared resolution prompt. Offer `resolve_sync_merge_with_ai` (one credit on success) first, or help with the prompt and repository tools for free. After a reviewed fix is merged, `recheck_sync_merge_conflict` checks it without credits. Get approval before mutations.
+- If `get_sync_run` returns `nativeReview`, show the file, version and message. Verify Supabase history with the user. Only after explicit approval to resume pending work, call `recheck_native_migration` with that review’s job ID and poll the run. Never approve or skip this hold.
 - When a run is `PAUSED_FOR_REVIEW` for destructive SQL, fetch its jobs and present the destructive SQL/diff inventory. Ask whether to apply or skip destructive operations before `confirm_sync_run`.
 - Inspect failures before retrying. Explain exactly what would be skipped and obtain explicit confirmation before `skip_sync_run`.
 - Confirm the requested mode before `set_connected_project_sync_mode`; `AUTOMATIC`, `MANUAL`, `PAUSED`, and `ARCHIVED` have materially different behavior.
